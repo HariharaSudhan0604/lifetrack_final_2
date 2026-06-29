@@ -1,99 +1,62 @@
-﻿using LifeTrack.Shared.Data;
-using LifeTrack.Shared.Models;
+﻿// ============================================================
+// VisitService.API / Services / VisitService.cs
+// WITH CACHING — Caching at repo level
+// ============================================================
+
 using LifeTrack.Shared.Wrappers;
 using LifeTrack.VisitService.DTOs;
+using LifeTrack.VisitService.Repositories.Interfaces;
 using LifeTrack.VisitService.Services.Interfaces;
-using Microsoft.EntityFrameworkCore;
 
 namespace LifeTrack.VisitService.Services
 {
     public class VisitService : IVisitService
     {
-        private readonly LifeTrackDbContext _db;
-        public VisitService(LifeTrackDbContext db) => _db = db;
+        private readonly IVisitRepository _repo;
 
-        public async Task<ApiResponse<List<VisitDto>>> GetAllAsync()
+        public VisitService(IVisitRepository repo) => _repo = repo;
+
+        // ✅ Caching is handled at repository level
+
+        public async Task<ApiResponse<List<VisitDto>>> GetAllAsync(VisitFilterDto filter)
+            => ApiResponse<List<VisitDto>>.Ok(await _repo.GetAllAsync(filter));
+
+        public async Task<ApiResponse<VisitDto>> GetByIdAsync(long id)
         {
-            var list = await _db.Visits.ToListAsync();
-            return ApiResponse<List<VisitDto>>.Ok(
-                list.Select(MapToDto).ToList());
+            var visit = await _repo.GetByIdAsync(id);
+            return visit == null
+                ? ApiResponse<VisitDto>.Fail($"Visit {id} not found.")
+                : ApiResponse<VisitDto>.Ok(visit);
         }
 
-        public async Task<ApiResponse<List<VisitDto>>>
-            GetByPatientAsync(long patientId)
+        public async Task<ApiResponse<VisitDto>> CreateAsync(CreateVisitRequest req)
         {
-            var list = await _db.Visits
-                .Where(v => v.PatientID == patientId)
-                .ToListAsync();
-            return ApiResponse<List<VisitDto>>.Ok(
-                list.Select(MapToDto).ToList());
+            var visit = await _repo.CreateAsync(req);
+            return ApiResponse<VisitDto>.Ok(visit, "Visit created successfully.");
         }
 
-        public async Task<ApiResponse<VisitDto>> GetByIdAsync(
-            long id)
+        public async Task<ApiResponse<bool>> UpdateAsync(long id, UpdateVisitRequest req)
         {
-            var v = await _db.Visits.FindAsync(id);
-            if (v == null)
-                return ApiResponse<VisitDto>.Fail(
-                    "Visit not found.");
-            return ApiResponse<VisitDto>.Ok(MapToDto(v));
+            var updated = await _repo.UpdateAsync(id, req);
+            return updated
+                ? ApiResponse<bool>.Ok(true, "Visit updated successfully.")
+                : ApiResponse<bool>.Fail($"Visit {id} not found.");
         }
 
-        public async Task<ApiResponse<VisitDto>> CreateAsync(
-            CreateVisitRequest req)
+        public async Task<ApiResponse<bool>> UpdateStatusAsync(long id, string status)
         {
-            var visit = new Visit
-            {
-                PatientID = req.PatientID,
-                ProtocolID = req.ProtocolID,
-                VisitDate = req.VisitDate,
-                Status = req.Status,
-                Notes = req.Notes
-            };
-            _db.Visits.Add(visit);
-            await _db.SaveChangesAsync();
-            return ApiResponse<VisitDto>.Ok(
-                MapToDto(visit), "Visit created.");
-        }
-
-        public async Task<ApiResponse<VisitDto>> UpdateAsync(
-            long id, CreateVisitRequest req)
-        {
-            var v = await _db.Visits.FindAsync(id);
-            if (v == null)
-                return ApiResponse<VisitDto>.Fail(
-                    "Visit not found.");
-
-            v.PatientID = req.PatientID;
-            v.ProtocolID = req.ProtocolID;
-            v.VisitDate = req.VisitDate;
-            v.Status = req.Status;
-            v.Notes = req.Notes;
-
-            await _db.SaveChangesAsync();
-            return ApiResponse<VisitDto>.Ok(
-                MapToDto(v), "Visit updated.");
+            var updated = await _repo.UpdateStatusAsync(id, status);
+            return updated
+                ? ApiResponse<bool>.Ok(true, "Visit status updated successfully.")
+                : ApiResponse<bool>.Fail($"Visit {id} not found.");
         }
 
         public async Task<ApiResponse<bool>> DeleteAsync(long id)
         {
-            var v = await _db.Visits.FindAsync(id);
-            if (v == null)
-                return ApiResponse<bool>.Fail(
-                    "Visit not found.");
-            _db.Visits.Remove(v);
-            await _db.SaveChangesAsync();
-            return ApiResponse<bool>.Ok(true, "Visit deleted.");
+            var deleted = await _repo.DeleteAsync(id);
+            return deleted
+                ? ApiResponse<bool>.Ok(true, "Visit deleted successfully.")
+                : ApiResponse<bool>.Fail("Visit not found or cannot be deleted (only Scheduled visits can be deleted).");
         }
-
-        private static VisitDto MapToDto(Visit v) => new()
-        {
-            VisitID = v.VisitID,
-            PatientID = v.PatientID,
-            ProtocolID = v.ProtocolID,
-            VisitDate = v.VisitDate,
-            Status = v.Status,
-            Notes = v.Notes
-        };
     }
 }

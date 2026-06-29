@@ -1,112 +1,103 @@
-﻿using LifeTrack.ProtocolService.DTOs;
+﻿// ============================================================
+// ProtocolService.API / Services / ProtocolService.cs
+// ADDED: UnarchiveAsync
+// ============================================================
+
+using LifeTrack.ProtocolService.DTOs;
+using LifeTrack.ProtocolService.Repositories.Interfaces;
 using LifeTrack.ProtocolService.Services.Interfaces;
-using LifeTrack.Shared.Data;
-using LifeTrack.Shared.Models;
 using LifeTrack.Shared.Wrappers;
-using Microsoft.EntityFrameworkCore;
 
 namespace LifeTrack.ProtocolService.Services
 {
     public class ProtocolService : IProtocolService
     {
-        private readonly LifeTrackDbContext _db;
-        public ProtocolService(LifeTrackDbContext db)
-            => _db = db;
+        private readonly IProtocolRepository _repo;
 
-        public async Task<ApiResponse<List<ProtocolDto>>>
-            GetAllAsync()
+        public ProtocolService(IProtocolRepository repo) => _repo = repo;
+
+        private static string ComputeStatus(DateTime start, DateTime end)
         {
-            var list = await _db.Protocols.ToListAsync();
-            return ApiResponse<List<ProtocolDto>>.Ok(
-                list.Select(MapToDto).ToList());
+            var today = DateTime.Today;
+            if (today > end.Date) return "Completed";
+            if (today >= start.Date) return "Ongoing";
+            return "Upcoming";
         }
 
-        public async Task<ApiResponse<ProtocolDto>>
-            GetByIdAsync(long id)
+        public async Task<ApiResponse<List<ProtocolDto>>> GetAllAsync(ProtocolFilterDto filter)
+            => ApiResponse<List<ProtocolDto>>.Ok(await _repo.GetAllAsync(filter));
+
+        public async Task<ApiResponse<ProtocolDto>> GetByIdAsync(long id)
         {
-            var p = await _db.Protocols.FindAsync(id);
-            if (p == null)
-                return ApiResponse<ProtocolDto>.Fail(
-                    "Protocol not found.");
-            return ApiResponse<ProtocolDto>.Ok(MapToDto(p));
+            var p = await _repo.GetByIdAsync(id);
+            return p == null
+                ? ApiResponse<ProtocolDto>.Fail($"Protocol {id} not found.")
+                : ApiResponse<ProtocolDto>.Ok(p);
         }
 
-        public async Task<ApiResponse<ProtocolDto>> CreateAsync(
-            CreateProtocolRequest req)
+        public async Task<ApiResponse<ProtocolDto>> CreateAsync(CreateProtocolRequest req)
         {
-            var protocol = new Protocol
+            var status = ComputeStatus(req.StartDate, req.EndDate);
+            var result = await _repo.CreateAsync(req, status);
+            return ApiResponse<ProtocolDto>.Ok(result);
+        }
+
+        public async Task<ApiResponse<bool>> UpdateAsync(long id, UpdateProtocolRequest req)
+        {
+            var existing = await _repo.GetByIdAsync(id);
+            if (existing == null)
+                return ApiResponse<bool>.Fail($"Protocol {id} not found.");
+
+            var status = ComputeStatus(req.StartDate, req.EndDate);
+            var success = await _repo.UpdateAsync(id, req, status);
+            return success
+                ? ApiResponse<bool>.Ok(true)
+                : ApiResponse<bool>.Fail("Update failed.");
+        }
+
+        public async Task<ApiResponse<bool>> ArchiveAsync(long id)
+        {
+            try
             {
-                Title = req.Title,
-                Phase = req.Phase,
-                StartDate = req.StartDate,
-                EndDate = req.EndDate,
-                Status = CalcStatus(
-                    req.StartDate, req.EndDate),
-                InvestigatorID = req.InvestigatorID,
-                PhasesJson = req.PhasesJson
-            };
-
-            _db.Protocols.Add(protocol);
-            await _db.SaveChangesAsync();
-
-            return ApiResponse<ProtocolDto>.Ok(
-                MapToDto(protocol), "Protocol created.");
+                var ok = await _repo.ArchiveAsync(id);
+                return ok
+                    ? ApiResponse<bool>.Ok(true, "Protocol archived successfully.")
+                    : ApiResponse<bool>.Fail("Protocol not found.");
+            }
+            catch (InvalidOperationException ex)
+            {
+                return ApiResponse<bool>.Fail(ex.Message);
+            }
         }
 
-        public async Task<ApiResponse<ProtocolDto>> UpdateAsync(
-            long id, CreateProtocolRequest req)
+        public async Task<ApiResponse<bool>> UnarchiveAsync(long id)
         {
-            var p = await _db.Protocols.FindAsync(id);
-            if (p == null)
-                return ApiResponse<ProtocolDto>.Fail(
-                    "Protocol not found.");
-
-            p.Title = req.Title;
-            p.Phase = req.Phase;
-            p.StartDate = req.StartDate;
-            p.EndDate = req.EndDate;
-            p.Status = CalcStatus(
-                req.StartDate, req.EndDate);
-            p.InvestigatorID = req.InvestigatorID;
-            p.PhasesJson = req.PhasesJson;
-
-            await _db.SaveChangesAsync();
-            return ApiResponse<ProtocolDto>.Ok(
-                MapToDto(p), "Protocol updated.");
+            try
+            {
+                var ok = await _repo.UnarchiveAsync(id);
+                return ok
+                    ? ApiResponse<bool>.Ok(true, "Protocol restored successfully.")
+                    : ApiResponse<bool>.Fail("Protocol not found.");
+            }
+            catch (InvalidOperationException ex)
+            {
+                return ApiResponse<bool>.Fail(ex.Message);
+            }
         }
 
         public async Task<ApiResponse<bool>> DeleteAsync(long id)
         {
-            var p = await _db.Protocols.FindAsync(id);
-            if (p == null)
-                return ApiResponse<bool>.Fail(
-                    "Protocol not found.");
-
-            _db.Protocols.Remove(p);
-            await _db.SaveChangesAsync();
-            return ApiResponse<bool>.Ok(
-                true, "Protocol deleted.");
+            try
+            {
+                var ok = await _repo.DeleteAsync(id);
+                return ok
+                    ? ApiResponse<bool>.Ok(true, "Protocol permanently deleted.")
+                    : ApiResponse<bool>.Fail($"Protocol {id} not found.");
+            }
+            catch (InvalidOperationException ex)
+            {
+                return ApiResponse<bool>.Fail(ex.Message);
+            }
         }
-
-        private static string CalcStatus(
-            DateTime start, DateTime end)
-        {
-            var now = DateTime.UtcNow;
-            if (now < start) return "Upcoming";
-            if (now > end) return "Completed";
-            return "Ongoing";
-        }
-
-        private static ProtocolDto MapToDto(Protocol p) => new()
-        {
-            ProtocolID = p.ProtocolID,
-            Title = p.Title,
-            Phase = p.Phase,
-            StartDate = p.StartDate,
-            EndDate = p.EndDate,
-            Status = p.Status,
-            InvestigatorID = p.InvestigatorID,
-            PhasesJson = p.PhasesJson
-        };
     }
 }

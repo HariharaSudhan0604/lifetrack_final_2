@@ -1,89 +1,44 @@
-﻿using LifeTrack.Shared.Data;
-using LifeTrack.Shared.Models;
+﻿// ============================================================
+// SiteService.API / Services / SiteService.cs
+// DELETE METHOD REMOVED — Updated
+// ============================================================
+
 using LifeTrack.Shared.Wrappers;
 using LifeTrack.SiteService.DTOs;
+using LifeTrack.SiteService.Repositories.Interfaces;
 using LifeTrack.SiteService.Services.Interfaces;
-using Microsoft.EntityFrameworkCore;
 
 namespace LifeTrack.SiteService.Services
 {
     public class SiteService : ISiteService
     {
-        private readonly LifeTrackDbContext _db;
-        public SiteService(LifeTrackDbContext db) => _db = db;
+        private readonly ISiteRepository _repo;
 
-        public async Task<ApiResponse<List<SiteDto>>> GetAllAsync()
+        public SiteService(ISiteRepository repo) => _repo = repo;
+
+        public async Task<ApiResponse<List<SiteDto>>> GetAllAsync(SiteFilterDto filter)
+            => ApiResponse<List<SiteDto>>.Ok(await _repo.GetAllAsync(filter));
+
+        public async Task<ApiResponse<SiteDto>> GetByIdAsync(long id)
         {
-            var list = await _db.Sites.ToListAsync();
-            return ApiResponse<List<SiteDto>>.Ok(
-                list.Select(MapToDto).ToList());
+            var s = await _repo.GetByIdAsync(id);
+            return s == null ? ApiResponse<SiteDto>.Fail("Site not found.") : ApiResponse<SiteDto>.Ok(s);
         }
 
-        public async Task<ApiResponse<SiteDto>> GetByIdAsync(
-            long id)
+        public async Task<ApiResponse<SiteDto>> CreateAsync(CreateSiteRequest req)
         {
-            var s = await _db.Sites.FindAsync(id);
-            if (s == null)
-                return ApiResponse<SiteDto>.Fail(
-                    "Site not found.");
-            return ApiResponse<SiteDto>.Ok(MapToDto(s));
+            var s = await _repo.CreateAsync(req);
+            return ApiResponse<SiteDto>.Ok(s, "Site created successfully.");
         }
 
-        public async Task<ApiResponse<SiteDto>> CreateAsync(
-            CreateSiteRequest req)
+        public async Task<ApiResponse<SiteDto>> UpdateAsync(long id, UpdateSiteRequest req)
         {
-            var site = new Site
-            {
-                Name = req.Name,
-                Location = req.Location,
-                InvestigatorID = req.InvestigatorID,
-                ProtocolID = req.ProtocolID,
-                Status = req.Status
-            };
-            _db.Sites.Add(site);
-            await _db.SaveChangesAsync();
-            return ApiResponse<SiteDto>.Ok(
-                MapToDto(site), "Site created.");
+            var s = await _repo.UpdateAsync(id, req);
+            return s == null
+                ? ApiResponse<SiteDto>.Fail("Site not found.")
+                : ApiResponse<SiteDto>.Ok(s, "Site updated successfully.");
         }
 
-        public async Task<ApiResponse<SiteDto>> UpdateAsync(
-            long id, CreateSiteRequest req)
-        {
-            var s = await _db.Sites.FindAsync(id);
-            if (s == null)
-                return ApiResponse<SiteDto>.Fail(
-                    "Site not found.");
-
-            s.Name = req.Name;
-            s.Location = req.Location;
-            s.InvestigatorID = req.InvestigatorID;
-            s.ProtocolID = req.ProtocolID;
-            s.Status = req.Status;
-
-            await _db.SaveChangesAsync();
-            return ApiResponse<SiteDto>.Ok(
-                MapToDto(s), "Site updated.");
-        }
-
-        public async Task<ApiResponse<bool>> DeleteAsync(long id)
-        {
-            var s = await _db.Sites.FindAsync(id);
-            if (s == null)
-                return ApiResponse<bool>.Fail(
-                    "Site not found.");
-            _db.Sites.Remove(s);
-            await _db.SaveChangesAsync();
-            return ApiResponse<bool>.Ok(true, "Site deleted.");
-        }
-
-        private static SiteDto MapToDto(Site s) => new()
-        {
-            SiteID = s.SiteID,
-            Name = s.Name,
-            Location = s.Location,
-            InvestigatorID = s.InvestigatorID,
-            ProtocolID = s.ProtocolID,
-            Status = s.Status
-        };
+        // ❌ DELETE REMOVED — Sites are kept for historical records
     }
 }
