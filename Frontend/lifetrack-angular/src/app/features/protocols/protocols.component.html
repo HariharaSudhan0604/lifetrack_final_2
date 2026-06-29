@@ -1,0 +1,812 @@
+<!-- protocols.component.html -->
+<style>
+.proto-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;}
+.proto-tab{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:50px;font-size:13px;font-weight:500;cursor:pointer;border:1.5px solid #dde1f0;background:#fff;color:#555;transition:all 0.15s;white-space:nowrap;}
+.proto-tab:hover{border-color:#1a3a8f;color:#1a3a8f;}
+.proto-tab.active{background:#1a3a8f;color:#fff;border-color:#1a3a8f;}
+.proto-tab .count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(255,255,255,0.25);color:inherit;}
+.proto-tab:not(.active) .count{background:#f0f2f8;color:#1a3a8f;}
+.proto-phase-pill{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;background:#e6f1fb;color:#185fa5;font-weight:500;}
+.proto-actions{display:flex;gap:6px;align-items:center;}
+.proto-btn-view{padding:5px 12px;font-size:12px;border-radius:6px;border:1px solid #dde1f0;background:transparent;color:#555;cursor:pointer;}
+.proto-btn-view:hover{background:#f7f8fc;}
+.proto-btn-edit{padding:5px 12px;font-size:12px;border-radius:6px;border:1px solid #185fa5;background:transparent;color:#185fa5;cursor:pointer;}
+.proto-btn-edit:hover{background:#e6f1fb;}
+.proto-overlay{position:fixed;inset:0;z-index:1000;background:rgba(15,20,50,0.45);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;}
+.proto-modal{background:#fff;border-radius:14px;width:100%;max-width:560px;box-shadow:0 8px 40px rgba(0,0,0,0.18);display:flex;flex-direction:column;max-height:calc(100vh - 32px);overflow:hidden;margin:auto;}
+.proto-modal-lg{max-width:640px;}
+.proto-modal-head{display:flex;align-items:flex-start;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid #e9ebf4;flex-shrink:0;}
+.proto-modal-head-text{flex:1;min-width:0;}
+.proto-modal-title{font-size:17px;font-weight:600;color:#1a1a2e;margin:0 0 2px;}
+.proto-modal-sub{font-size:13px;color:#999;margin:0;}
+.proto-modal-x{flex-shrink:0;margin-left:12px;width:30px;height:30px;border-radius:7px;border:none;background:none;cursor:pointer;font-size:16px;color:#bbb;display:flex;align-items:center;justify-content:center;}
+.proto-modal-x:hover{background:#f0f2f8;color:#444;}
+.proto-modal-body{padding:20px 24px;overflow-y:auto;flex:1;}
+.proto-modal-foot{padding:14px 24px;border-top:1px solid #e9ebf4;flex-shrink:0;}
+.proto-foot-right{display:flex;justify-content:flex-end;gap:10px;}
+.proto-foot-split{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.proto-foot-danger{display:flex;gap:8px;}
+.proto-foot-main{display:flex;gap:8px;}
+.proto-btn-cancel{padding:7px 18px;font-size:13px;border-radius:7px;border:1px solid #dde1f0;background:transparent;color:#555;cursor:pointer;}
+.proto-btn-cancel:hover{background:#f7f8fc;}
+.proto-btn-save{padding:7px 18px;font-size:13px;border-radius:7px;border:none;background:#1a3a8f;color:#fff;font-weight:500;cursor:pointer;}
+.proto-btn-save:hover{background:#152f75;}
+.proto-btn-save:disabled{opacity:0.5;cursor:not-allowed;}
+.proto-btn-archive{padding:7px 14px;font-size:13px;border-radius:7px;border:1px solid #d97706;background:transparent;color:#92400e;cursor:pointer;}
+.proto-btn-archive:hover{background:#fff8e1;}
+.proto-btn-delete{padding:7px 14px;font-size:13px;border-radius:7px;border:1px solid #e24b4a;background:transparent;color:#a32d2d;cursor:pointer;}
+.proto-btn-delete:hover{background:#fff0f0;}
+.proto-btn-del-dis{padding:7px 14px;font-size:13px;border-radius:7px;border:1px solid #e0e0e0;background:transparent;color:#ccc;cursor:not-allowed;}
+.proto-tooltip-wrap{position:relative;display:inline-flex;}
+.proto-tooltip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;font-size:11px;padding:5px 10px;border-radius:5px;white-space:nowrap;z-index:9999;pointer-events:none;}
+.proto-tooltip-wrap:hover .proto-tooltip{display:block;}
+.proto-detail-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #e9ebf4;border-radius:10px;overflow:hidden;margin-bottom:16px;}
+.proto-detail-cell{display:flex;flex-direction:column;padding:12px 16px;border-bottom:1px solid #e9ebf4;}
+.proto-detail-cell:nth-child(odd){border-right:1px solid #e9ebf4;}
+.proto-detail-cell:nth-last-child(-n+2){border-bottom:none;}
+.proto-detail-lbl{font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:5px;}
+.proto-detail-val{font-weight:500;color:#1a1a2e;font-size:13px;}
+.proto-phases-title{font-size:10px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;}
+.proto-phase-row{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:#f7f8fc;border:1px solid #e9ebf4;border-radius:8px;margin-bottom:6px;font-size:13px;}
+.proto-phase-num{font-weight:600;color:#1a1a2e;min-width:70px;}
+.proto-phase-dates{color:#666;flex:1;text-align:center;font-size:12px;}
+.proto-section-div{font-size:10px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:0.06em;border-top:1px solid #e9ebf4;padding-top:14px;margin:16px 0 12px;}
+.proto-phase-card{background:#f7f8fc;border:1px solid #e2e4ef;border-radius:10px;padding:14px 16px;margin-bottom:10px;}
+.proto-phase-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.proto-phase-card-title{font-size:13px;font-weight:600;color:#1a1a2e;}
+.proto-hint{font-size:11px;color:#aaa;margin-top:3px;display:block;}
+.proto-err{font-size:11px;color:#d94f4f;margin-top:3px;display:block;}
+.proto-locked{opacity:0.55!important;cursor:not-allowed!important;background:#ececec!important;}
+</style>
+
+<div class="lt-page">
+  <lt-sidebar [unreadCount]="unreadCount"></lt-sidebar>
+  <div class="lt-main">
+    <div class="lt-topbar">
+      <div class="lt-breadcrumb">
+        <a routerLink="/dashboard">LifeTrack</a><span class="sep">/</span><span class="current">Protocols</span>
+      </div>
+      <div class="lt-topbar-right">
+        <button class="lt-btn lt-btn-primary" (click)="showCreate=true; resetForm()" *ngIf="canEdit">+ New Protocol</button>
+      </div>
+    </div>
+    <div class="lt-content">
+      <div class="lt-page-header">
+        <div class="lt-page-title">Protocols</div>
+        <div class="lt-page-subtitle">{{ filtered.length }} protocols on record</div>
+      </div>
+      <div class="lt-alert lt-alert-success" *ngIf="successMsg">{{ successMsg }}</div>
+      <div class="lt-alert lt-alert-error" *ngIf="errorMsg && !showCreate && !showEdit">{{ errorMsg }}</div>
+
+      <!-- Protocol name search -->
+      <div style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;" *ngIf="!isLoading">
+        <input type="text" [(ngModel)]="nameSearch" (ngModelChange)="applyFilter()"
+               placeholder="🔍 Search by protocol name..."
+               style="padding:9px 36px 9px 14px;border:1px solid var(--color-border-secondary);border-radius:8px;font-size:13px;outline:none;min-width:260px;">
+        <span *ngIf="nameSearch" style="font-size:12px;color:#888;">{{ filtered.length }} result{{ filtered.length !== 1 ? 's' : '' }}</span>
+        <button *ngIf="nameSearch" (click)="nameSearch='';applyFilter()"
+                style="padding:6px 12px;border:1px solid #dde1f0;border-radius:6px;background:#fff;font-size:12px;cursor:pointer;color:#888;">✕ Clear</button>
+      </div>
+
+      <div class="proto-tabs">
+        <button class="proto-tab" [class.active]="activeTab==='all'" (click)="switchTab('all')">All protocols <span class="count">{{ countFor('all') }}</span></button>
+        <button class="proto-tab" [class.active]="activeTab==='upcoming'" (click)="switchTab('upcoming')">Upcoming <span class="count">{{ countFor('upcoming') }}</span></button>
+        <button class="proto-tab" [class.active]="activeTab==='ongoing'" (click)="switchTab('ongoing')">Ongoing <span class="count">{{ countFor('ongoing') }}</span></button>
+        <button class="proto-tab" [class.active]="activeTab==='completed'" (click)="switchTab('completed')">Completed <span class="count">{{ countFor('completed') }}</span></button>
+        <button class="proto-tab" [class.active]="activeTab==='archived'" (click)="switchTab('archived')">Archived <span class="count">{{ countFor('archived') }}</span></button>
+      </div>
+
+      <div class="lt-loading-row" *ngIf="isLoading"><span class="lt-spinner"></span> Loading...</div>
+
+      <div class="lt-table-wrap" *ngIf="!isLoading">
+        <table class="lt-table">
+          <thead>
+            <tr>
+              <th>Title</th><th>Start Date</th><th>End Date</th>
+              <th *ngIf="activeTab === 'ongoing'">Current Phase</th>
+              <th *ngIf="activeTab === 'all' || activeTab === 'archived'">Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of paginatedFiltered">
+              <td style="font-weight:500;">{{ p.title }}</td>
+              <td class="cell-muted">{{ p.startDate | date:'dd MMM yyyy' }}</td>
+              <td class="cell-muted">{{ p.endDate | date:'dd MMM yyyy' }}</td>
+              <td *ngIf="activeTab === 'ongoing'">
+                <span class="proto-phase-pill" *ngIf="getCurrentPhase(p) as ph; else noPhase">
+                  Phase {{ ph.phaseNumber }}
+                </span>
+                <ng-template #noPhase><span class="cell-muted">—</span></ng-template>
+              </td>
+              <td *ngIf="activeTab === 'all' || activeTab === 'archived'">
+                <span class="lt-badge" [ngClass]="getStatusBadge(p.status)">{{ p.status }}</span>
+              </td>
+              <td>
+                <div class="proto-actions">
+                  <button class="proto-btn-view" (click)="openView(p)">View</button>
+                  <button class="proto-btn-edit" (click)="openEdit(p)" *ngIf="canEdit">Edit</button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="filtered.length === 0">
+              <td [attr.colspan]="activeTab === 'all' || activeTab === 'archived' ? 5 : activeTab === 'ongoing' ? 5 : 4" class="cell-empty">
+                No {{ activeTab === 'all' ? '' : activeTab }} protocols found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+      <!-- ✅ Pagination -->
+      <div *ngIf="!isLoading && totalPages > 1" style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:16px;background:#f9fafb;border-radius:8px;">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;">
+          <label>Per page:</label>
+          <select [(ngModel)]="pageSize" (change)="changePageSize(pageSize)" style="padding:6px 10px;border:1px solid #dde1f0;border-radius:6px;font-size:13px;">
+            <option *ngFor="let size of itemsPerPageOptions" [value]="size">{{ size }}</option>
+          </select>
+        </div>
+        <div style="font-size:13px;color:#666;font-weight:500;">
+          Page {{ currentPage }} of {{ totalPages }} · {{ totalItems }} total
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div style="display:flex;gap:4px;">
+            <button *ngFor="let p of getPaginationButtons()" (click)="goToPage(p)" style="padding:6px 10px;border:1px solid #dde1f0;border-radius:6px;background:#fff;cursor:pointer;font-size:12px;font-weight:500;" [style.background]="p === currentPage ? '#1a3a8f' : '#fff'" [style.color]="p === currentPage ? '#fff' : '#555'">{{ p }}</button>
+          </div>
+          <input type="number" [(ngModel)]="jumpToPage" (keyup.enter)="goToPage(jumpToPage)" placeholder="Go to" style="width:60px;padding:6px 10px;border:1px solid #dde1f0;border-radius:6px;font-size:12px;">
+          <button (click)="prevPage()" [disabled]="currentPage === 1" style="padding:6px 10px;border:1px solid #dde1f0;border-radius:6px;background:#fff;cursor:pointer;font-size:12px;">← Prev</button>
+          <button (click)="nextPage()" [disabled]="currentPage === totalPages" style="padding:6px 10px;border:1px solid #dde1f0;border-radius:6px;background:#fff;cursor:pointer;font-size:12px;">Next →</button>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="proto-overlay" *ngIf="showView" (click)="closeView()">
+  <div class="proto-modal" (click)="$event.stopPropagation()">
+    <div class="proto-modal-head">
+      <div class="proto-modal-head-text">
+        <div class="proto-modal-title">{{ selectedProtocol?.title }}</div>
+        <div class="proto-modal-sub">Protocol details</div>
+      </div>
+      <button class="proto-modal-x" (click)="closeView()">&#x2715;</button>
+    </div>
+    <div class="proto-modal-body" *ngIf="selectedProtocol">
+
+      <!-- View tabs -->
+      <div style="display:flex;gap:0;border-bottom:2px solid #e5e7eb;margin-bottom:16px;">
+        <button style="padding:8px 20px;border:none;background:transparent;font-size:13px;font-weight:500;cursor:pointer;color:#888;border-bottom:3px solid transparent;margin-bottom:-2px;"
+          [style.color]="viewTab==='details' ? '#1a3a8f' : '#888'"
+          [style.border-bottom-color]="viewTab==='details' ? '#1a3a8f' : 'transparent'"
+          (click)="viewTab='details'">Details</button>
+        <button style="padding:8px 20px;border:none;background:transparent;font-size:13px;font-weight:500;cursor:pointer;color:#888;border-bottom:3px solid transparent;margin-bottom:-2px;"
+          [style.color]="viewTab==='sites' ? '#1a3a8f' : '#888'"
+          [style.border-bottom-color]="viewTab==='sites' ? '#1a3a8f' : 'transparent'"
+          (click)="viewTab='sites'; loadProtocolSites()">
+          Sites
+          <span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;font-size:11px;font-weight:600;background:#f0f2f8;color:#1a3a8f;margin-left:5px;">
+            {{ protocolSites.length }}
+          </span>
+        </button>
+        <button style="padding:8px 20px;border:none;background:transparent;font-size:13px;font-weight:500;cursor:pointer;color:#888;border-bottom:3px solid transparent;margin-bottom:-2px;"
+          [style.color]="viewTab==='patients' ? '#1a3a8f' : '#888'"
+          [style.border-bottom-color]="viewTab==='patients' ? '#1a3a8f' : 'transparent'"
+          (click)="viewTab='patients'; loadProtocolPatients()">
+          Patients
+          <span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;font-size:11px;font-weight:600;background:#f0f2f8;color:#1a3a8f;margin-left:5px;">
+            {{ protocolPatients.length }}
+          </span>
+        </button>
+      </div>
+
+      <!-- Details tab -->
+      <div *ngIf="viewTab==='details'">
+        <div class="proto-detail-grid">
+          <div class="proto-detail-cell">
+            <span class="proto-detail-lbl">Status</span>
+            <span class="lt-badge" [ngClass]="getStatusBadge(selectedProtocol.status)">{{ selectedProtocol.status }}</span>
+          </div>
+          <div class="proto-detail-cell">
+            <span class="proto-detail-lbl">Total phases</span>
+            <span class="proto-detail-val">{{ selectedPhases.length || '—' }}</span>
+          </div>
+          <div class="proto-detail-cell">
+            <span class="proto-detail-lbl">Start date</span>
+            <span class="proto-detail-val">{{ selectedProtocol.startDate | date:'dd MMM yyyy' }}</span>
+          </div>
+          <div class="proto-detail-cell">
+            <span class="proto-detail-lbl">End date</span>
+            <span class="proto-detail-val">{{ selectedProtocol.endDate | date:'dd MMM yyyy' }}</span>
+          </div>
+          <!-- ✅ NEW: Site info for Investigator -->
+          <div class="proto-detail-cell" *ngIf="isInvestigator && getSiteName(selectedProtocol.protocolID)">
+            <span class="proto-detail-lbl">Site</span>
+            <span class="proto-detail-val">{{ getSiteName(selectedProtocol.protocolID) }}</span>
+          </div>
+          <!-- ✅ NEW: Location for Investigator -->
+          <div class="proto-detail-cell" *ngIf="isInvestigator && getSiteLocation(selectedProtocol.protocolID)">
+            <span class="proto-detail-lbl">Location</span>
+            <span class="proto-detail-val">📍 {{ getSiteLocation(selectedProtocol.protocolID) }}</span>
+          </div>
+        </div>
+        <div *ngIf="selectedPhases.length > 0">
+          <div class="proto-phases-title">Phase breakdown</div>
+          <div class="proto-phase-row" *ngFor="let ph of selectedPhases">
+            <span class="proto-phase-num">Phase {{ ph.phaseNumber }}</span>
+            <span class="proto-phase-dates">{{ ph.startDate | date:'dd MMM yyyy' }} — {{ ph.endDate | date:'dd MMM yyyy' }}</span>
+            <span class="lt-badge" [ngClass]="getStatusBadge(phaseStatusFor(ph.startDate, ph.endDate))">{{ phaseStatusFor(ph.startDate, ph.endDate) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sites tab -->
+      <div *ngIf="viewTab==='sites'">
+        <div *ngIf="sitesLoading" style="padding:24px;text-align:center;color:#aaa;font-size:13px;">Loading sites...</div>
+        <div *ngIf="!sitesLoading">
+          
+          <!-- ADMIN VIEW: Site cards with View details toggle (same as Investigator) -->
+          <div *ngIf="!isInvestigator">
+
+            <div *ngFor="let sp of protocolSites"
+              style="border:0.5px solid #c7d7f5;border-radius:10px;padding:14px 16px;
+                     margin-bottom:8px;border-left:3px solid #1a3a8f;background:#f7f9ff;">
+
+              <!-- Header row: site name + status badge + View/Hide button -->
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <div style="font-size:14px;font-weight:600;color:#1a1a2e;">📍 {{ sp.siteName }}</div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;"
+                    [style.background]="sp.status==='Active' ? '#e6f4ea' : '#f3f4f6'"
+                    [style.color]="sp.status==='Active' ? '#1e7e34' : '#6b7280'">
+                    {{ sp.status }}
+                  </span>
+                  <button
+                    style="font-size:11px;padding:4px 10px;border-radius:6px;
+                           border:1px solid #1a3a8f;color:#1a3a8f;background:#fff;cursor:pointer;"
+                    (click)="sp.showDetails = !sp.showDetails">
+                    {{ sp.showDetails ? 'Hide details' : 'View details' }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Always visible: location -->
+              <div style="font-size:12px;color:#555;">
+                <span>📍 Location:
+                  <strong style="color:#1a1a2e;">
+                    {{ sp.siteLocation || sp.location || getSiteLocation(sp.siteID) || '—' }}
+                  </strong>
+                </span>
+              </div>
+
+              <!-- Expanded details -->
+              <div *ngIf="sp.showDetails"
+                   style="margin-top:10px;padding-top:10px;border-top:1px solid #dce8ff;
+                          display:flex;flex-direction:column;gap:5px;font-size:12px;color:#555;">
+                <span>✉️ Site Email:
+                  <strong style="color:#1a1a2e;">{{ getSiteEmail(sp.siteID) || '—' }}</strong>
+                </span>
+                <span>📞 Site Contact:
+                  <strong style="color:#1a1a2e;">{{ getSiteContact(sp.siteID) || '—' }}</strong>
+                </span>
+                <span>👤 Investigator:
+                  <strong style="color:#1a1a2e;">{{ sp.investigatorName || '—' }}</strong>
+                </span>
+                <span>✉️ Investigator Email:
+                  <strong style="color:#1a1a2e;">
+                    {{ sp.investigatorEmail || '—' }}
+                  </strong>
+                </span>
+                <span>📞 Investigator Contact:
+                  <strong style="color:#1a1a2e;">
+                    {{ sp.investigatorContact || '—' }}
+                  </strong>
+                </span>
+                <span>📅 Initiation:
+                  <strong style="color:#1a1a2e;">
+                    {{ sp.initiationDate ? (sp.initiationDate | date:'dd MMM yyyy') : '—' }}
+                  </strong>
+                </span>
+              </div>
+
+            </div>
+
+            <div *ngIf="protocolSites.length === 0"
+                 style="padding:28px;text-align:center;color:#aaa;font-size:13px;
+                        background:#f9fafb;border-radius:10px;">
+              No sites assigned to this protocol.
+            </div>
+
+          </div>
+
+          <!-- INVESTIGATOR VIEW: My Sites + Other Sites -->
+          <div *ngIf="isInvestigator">
+
+            <!-- MY SITES -->
+            <div style="font-size:11px;font-weight:700;color:#1a3a8f;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">
+              My Sites <span style="background:#e8edf8;color:#1a3a8f;border-radius:20px;padding:1px 8px;font-size:10px;margin-left:4px;">{{ mySites.length }}</span>
+            </div>
+            <div *ngFor="let sp of mySites"
+              style="border:0.5px solid #c7d7f5;border-radius:10px;padding:14px 16px;margin-bottom:8px;border-left:3px solid #1a3a8f;background:#f7f9ff;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <div style="font-size:14px;font-weight:600;color:#1a1a2e;">{{ sp.siteName }}</div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;"
+                    [ngClass]="sp.status==='Active' ? 'proto-badge-ongoing' : 'proto-badge-upcoming'">{{ sp.status }}</span>
+                  <button style="font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid #1a3a8f;color:#1a3a8f;background:#fff;cursor:pointer;"
+                    (click)="toggleSiteDetails(sp)">
+                    {{ sp.showDetails ? 'Hide details' : 'View details' }}
+                  </button>
+                </div>
+              </div>
+              <!-- Always visible: location only -->
+              <div style="font-size:12px;color:#555;">
+                <span>📍 Location: <strong style="color:#1a1a2e;">{{ sp.siteLocation || sp.location || getSiteLocation(sp.siteID) || '—' }}</strong></span>
+              </div>
+              <!-- On expand: email, contact, initiation -->
+              <div *ngIf="sp.showDetails" style="margin-top:10px;padding-top:10px;border-top:1px solid #dce8ff;display:flex;flex-direction:column;gap:5px;font-size:12px;color:#555;">
+                <span>✉️ Email: <strong style="color:#1a1a2e;">{{ getSiteEmail(sp.siteID) || '—' }}</strong></span>
+                <span>📞 Contact: <strong style="color:#1a1a2e;">{{ getSiteContact(sp.siteID) || '—' }}</strong></span>
+                <span>📅 Initiation: <strong style="color:#1a1a2e;">{{ sp.initiationDate ? (sp.initiationDate | date:'dd MMM yyyy') : '—' }}</strong></span>
+              </div>
+            </div>
+            <div *ngIf="mySites.length === 0"
+              style="padding:16px;text-align:center;color:#aaa;font-size:13px;background:#f9fafb;border-radius:10px;margin-bottom:12px;">
+              You are not assigned to any site for this protocol.
+            </div>
+
+            <!-- OTHER SITES -->
+            <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin:14px 0 8px;">
+              Other Sites <span style="background:#f0f0f0;color:#888;border-radius:20px;padding:1px 8px;font-size:10px;margin-left:4px;">{{ otherSites.length }}</span>
+            </div>
+            <div *ngFor="let sp of otherSites"
+              style="border:0.5px solid #e5e7eb;border-radius:10px;padding:14px 16px;margin-bottom:8px;border-left:3px solid #d1d5db;background:#fafafa;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <div style="font-size:14px;font-weight:600;color:#1a1a2e;">{{ sp.siteName }}</div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;"
+                    [ngClass]="sp.status==='Active' ? 'proto-badge-ongoing' : 'proto-badge-upcoming'">{{ sp.status }}</span>
+                  <button style="font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid #aaa;color:#555;background:#fff;cursor:pointer;"
+                    (click)="toggleSiteDetails(sp)">
+                    {{ sp.showDetails ? 'Hide details' : 'View details' }}
+                  </button>
+                </div>
+              </div>
+              <!-- Always visible: location only -->
+              <div style="font-size:12px;color:#555;">
+                <span>📍 Location: <strong style="color:#1a1a2e;">{{ sp.siteLocation || sp.location || getSiteLocation(sp.siteID) || '—' }}</strong></span>
+              </div>
+              <!-- On expand: site email, contact, investigator info, initiation -->
+              <div *ngIf="sp.showDetails" style="margin-top:10px;padding-top:10px;border-top:1px solid #e5e7eb;display:flex;flex-direction:column;gap:5px;font-size:12px;color:#555;">
+                <span>✉️ Site Email: <strong style="color:#1a1a2e;">{{ getSiteEmail(sp.siteID) || '—' }}</strong></span>
+                <span>📞 Site Contact: <strong style="color:#1a1a2e;">{{ getSiteContact(sp.siteID) || '—' }}</strong></span>
+                <span>👤 Investigator: <strong style="color:#1a1a2e;">{{ sp.investigatorName || '—' }}</strong></span>
+                <span>✉️ Investigator Email: <strong style="color:#1a1a2e;">{{ sp.investigatorEmail || '—' }}</strong></span>
+                <span>📞 Investigator Contact: <strong style="color:#1a1a2e;">{{ sp.investigatorContact || '—' }}</strong></span>
+                <span>📅 Initiation: <strong style="color:#1a1a2e;">{{ sp.initiationDate ? (sp.initiationDate | date:'dd MMM yyyy') : '—' }}</strong></span>
+              </div>
+            </div>
+            <div *ngIf="otherSites.length === 0"
+              style="padding:16px;text-align:center;color:#aaa;font-size:13px;background:#f9fafb;border-radius:10px;">
+              No other sites for this protocol.
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Patients tab — grouped by site -->
+      <div *ngIf="viewTab==='patients'">
+
+        <!-- Loading -->
+        <div *ngIf="patientsLoading"
+             style="padding:32px;text-align:center;color:#aaa;font-size:13px;">
+          ⏳ Loading patients...
+        </div>
+
+        <!-- No patients at all -->
+        <div *ngIf="!patientsLoading && protocolPatients.length === 0"
+             style="padding:40px;text-align:center;color:#aaa;font-size:13px;">
+          No patients enrolled in this protocol yet.
+        </div>
+
+        <!-- One accordion card per site -->
+        <div *ngIf="!patientsLoading && patientsBySite.length > 0">
+          <div *ngFor="let site of patientsBySite"
+               style="border:1px solid #e5e7eb;border-radius:12px;margin-bottom:10px;overflow:hidden;">
+
+            <!-- ── Clickable header — click to expand/collapse ── -->
+            <div (click)="site.expanded = !site.expanded"
+                 style="display:flex;align-items:center;justify-content:space-between;
+                        padding:13px 16px;background:#f8faff;cursor:pointer;
+                        user-select:none;transition:background 0.15s;"
+                 [style.border-bottom]="site.expanded ? '1px solid #e5e7eb' : 'none'"
+                 onmouseover="this.style.background='#eef3ff'"
+                 onmouseout="this.style.background='#f8faff'">
+
+              <!-- Left: site name + investigator -->
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:15px;">📍</span>
+                <div>
+                  <div style="font-size:14px;font-weight:700;color:#1a1a2e;">
+                    {{ site.siteName }}
+                  </div>
+                  <div style="font-size:11px;color:#999;margin-top:2px;">
+                    👨‍⚕️ {{ site.investigatorName }}
+                    &nbsp;·&nbsp;
+                    {{ site.investigatorEmail }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: badges + chevron -->
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <span style="background:#e8f0fe;color:#1a3a8f;padding:3px 10px;
+                             border-radius:20px;font-size:11px;font-weight:600;">
+                  {{ site.patients.length }}
+                  patient{{ site.patients.length !== 1 ? 's' : '' }}
+                </span>
+                <span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;"
+                  [style.background]="site.status === 'Active' ? '#e6f4ea' : '#f3f4f6'"
+                  [style.color]="site.status === 'Active' ? '#1e7e34' : '#6b7280'">
+                  {{ site.status }}
+                </span>
+                <!-- Chevron arrow rotates when expanded -->
+                <span style="font-size:12px;color:#aaa;transition:transform 0.2s;display:inline-block;"
+                      [style.transform]="site.expanded ? 'rotate(180deg)' : 'rotate(0deg)'">
+                  ▼
+                </span>
+              </div>
+            </div>
+
+            <!-- ── Collapsible body ── -->
+            <div *ngIf="site.expanded">
+
+              <!-- Patients table -->
+              <div *ngIf="site.patients.length > 0">
+                <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                  <thead>
+                    <tr style="background:#fafafa;border-bottom:1px solid #f0f0f0;">
+                      <th style="text-align:left;padding:8px 16px;color:#aaa;font-weight:600;
+                                 font-size:11px;text-transform:uppercase;width:90px;">ID</th>
+                      <th style="text-align:left;padding:8px 16px;color:#aaa;font-weight:600;
+                                 font-size:11px;text-transform:uppercase;">Name</th>
+                      <th style="text-align:left;padding:8px 16px;color:#aaa;font-weight:600;
+                                 font-size:11px;text-transform:uppercase;">Email</th>
+                      <th style="text-align:left;padding:8px 16px;color:#aaa;font-weight:600;
+                                 font-size:11px;text-transform:uppercase;width:100px;">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let p of site.patients"
+                        style="border-bottom:1px solid #f8f8fb;"
+                        onmouseover="this.style.background='#fafbff'"
+                        onmouseout="this.style.background=''">
+                      <td style="padding:10px 16px;color:#1a3a8f;font-weight:600;font-size:12px;">
+                        PT-{{ p.patientID }}
+                      </td>
+                      <td style="padding:10px 16px;font-weight:500;color:#1a1a2e;">
+                        {{ p.name }}
+                      </td>
+                      <td style="padding:10px 16px;color:#888;">
+                        {{ p.email }}
+                      </td>
+                      <td style="padding:10px 16px;">
+                        <span style="padding:3px 10px;border-radius:20px;
+                                     font-size:11px;font-weight:600;"
+                          [style.background]="
+                            p.enrollmentStatus==='Active'||p.enrollmentStatus==='Enrolled'
+                            ? '#e6f4ea' : '#f3f4f6'"
+                          [style.color]="
+                            p.enrollmentStatus==='Active'||p.enrollmentStatus==='Enrolled'
+                            ? '#1e7e34' : '#6b7280'">
+                          {{ p.enrollmentStatus || 'Enrolled' }}
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- No patients at this site -->
+              <div *ngIf="site.patients.length === 0"
+                   style="padding:20px;text-align:center;color:#bbb;font-size:12px;">
+                No patients enrolled at this site yet.
+              </div>
+
+            </div><!-- end collapsible body -->
+
+          </div><!-- end site card -->
+        </div>
+
+      <!-- ✅ Pagination -->
+      <div *ngIf="!isLoading && totalPages > 1" style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:16px;background:#f9fafb;border-radius:8px;">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;">
+          <label>Per page:</label>
+          <select [(ngModel)]="pageSize" (change)="changePageSize(pageSize)" style="padding:6px 10px;border:1px solid #dde1f0;border-radius:6px;font-size:13px;">
+            <option *ngFor="let size of itemsPerPageOptions" [value]="size">{{ size }}</option>
+          </select>
+        </div>
+        <div style="font-size:13px;color:#666;font-weight:500;">
+          Page {{ currentPage }} of {{ totalPages }} · {{ totalItems }} total
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div style="display:flex;gap:4px;">
+            <button *ngFor="let p of getPaginationButtons()" (click)="goToPage(p)" style="padding:6px 10px;border:1px solid #dde1f0;border-radius:6px;background:#fff;cursor:pointer;font-size:12px;font-weight:500;" [style.background]="p === currentPage ? '#1a3a8f' : '#fff'" [style.color]="p === currentPage ? '#fff' : '#555'">{{ p }}</button>
+          </div>
+          <input type="number" [(ngModel)]="jumpToPage" (keyup.enter)="goToPage(jumpToPage)" placeholder="Go to" style="width:60px;padding:6px 10px;border:1px solid #dde1f0;border-radius:6px;font-size:12px;">
+          <button (click)="prevPage()" [disabled]="currentPage === 1" style="padding:6px 10px;border:1px solid #dde1f0;border-radius:6px;background:#fff;cursor:pointer;font-size:12px;">← Prev</button>
+          <button (click)="nextPage()" [disabled]="currentPage === totalPages" style="padding:6px 10px;border:1px solid #dde1f0;border-radius:6px;background:#fff;cursor:pointer;font-size:12px;">Next →</button>
+        </div>
+      </div>
+      </div>
+
+    </div>
+    <div class="proto-modal-foot">
+      <div class="proto-foot-right">
+        <button class="proto-btn-cancel" (click)="closeView()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="proto-overlay" *ngIf="showEdit" (click)="closeEdit()">
+  <div class="proto-modal proto-modal-lg" (click)="$event.stopPropagation()">
+    <div class="proto-modal-head">
+      <div class="proto-modal-head-text">
+        <div class="proto-modal-title">Edit Protocol</div>
+        <div class="proto-modal-sub">{{ selectedProtocol?.title }}</div>
+      </div>
+      <button class="proto-modal-x" (click)="closeEdit()">&#x2715;</button>
+    </div>
+    <div class="proto-modal-body">
+      <div class="lt-alert lt-alert-error" *ngIf="errorMsg">{{ errorMsg }}</div>
+      <div class="lt-form-group">
+        <label class="lt-form-label">Title</label>
+        <input class="lt-form-control" [(ngModel)]="editForm.title" placeholder="Protocol title" />
+      </div>
+      <div class="lt-form-row">
+        <div class="lt-form-group">
+          <label class="lt-form-label">Start Date</label>
+          <input class="lt-form-control" type="date" [(ngModel)]="editForm.startDate" (change)="onEditProtoDatesChange()" />
+        </div>
+        <div class="lt-form-group">
+          <label class="lt-form-label">End Date</label>
+          <input class="lt-form-control" type="date" [(ngModel)]="editForm.endDate" [min]="editForm.startDate" (change)="onEditProtoDatesChange()" />
+        </div>
+      </div>
+      <ng-container *ngIf="editDatesReady">
+        <div class="proto-section-div">Phase Configuration</div>
+        <div class="lt-form-group" style="max-width:200px;">
+          <label class="lt-form-label">Number of phases</label>
+          <input class="lt-form-control" type="number" min="1" [(ngModel)]="editPhaseCount" placeholder="Enter any number" (input)="onEditPhaseCountInput()" />
+          <span class="proto-hint" *ngIf="!editPhaseCountError">Type a number — phases appear below</span>
+          <span class="proto-err" *ngIf="editPhaseCountError">{{ editPhaseCountError }}</span>
+        </div>
+        <div *ngIf="editPhases.length > 0">
+          <div class="proto-phase-card" *ngFor="let phase of editPhases; let i = index">
+            <div class="proto-phase-card-head">
+              <span class="proto-phase-card-title">Phase {{ phase.phaseNumber }}</span>
+              <span class="lt-badge lt-badge-blue">Phase {{ phase.phaseNumber }} of {{ editPhases.length }}</span>
+            </div>
+            <div class="lt-form-row">
+              <div class="lt-form-group">
+                <label class="lt-form-label">Start date</label>
+                <input class="lt-form-control" [class.proto-locked]="i === 0" type="date"
+                  [(ngModel)]="phase.startDate" [min]="editPhaseStartMin(i)" [max]="editForm.endDate"
+                  [readonly]="i === 0" (change)="onEditPhaseStartChange(i)" />
+                <span class="proto-hint" *ngIf="i === 0">🔒 Locked to protocol start</span>
+              </div>
+              <div class="lt-form-group">
+                <label class="lt-form-label">End date</label>
+                <input class="lt-form-control" [class.proto-locked]="i === editPhases.length - 1" type="date"
+                  [(ngModel)]="phase.endDate" [min]="editPhaseEndMin(i)" [max]="editForm.endDate"
+                  [readonly]="i === editPhases.length - 1" (change)="onEditPhaseEndChange(i)" />
+                <span class="proto-hint" *ngIf="i === editPhases.length - 1">🔒 Locked to protocol end</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Edit: Site assignments — INSIDE BODY so it scrolls -->
+      <div class="proto-section-div" style="margin-top:8px;">Site Assignments</div>
+
+      <div class="lt-alert lt-alert-error" *ngIf="siteAssignmentError" style="margin-bottom:8px;">{{ siteAssignmentError }}</div>
+
+      <!-- Existing assignments — vertical stack -->
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
+        <div *ngFor="let sp of editSiteAssignments"
+          style="display:flex;align-items:center;justify-content:space-between;background:#f7f8fc;border:0.5px solid #e5e7eb;border-radius:8px;padding:10px 14px;">
+          <div>
+            <div style="font-size:13px;font-weight:500;color:#1a1a2e;">{{ sp.siteName }}</div>
+            <div style="font-size:11px;color:#888;margin-top:2px;">Investigator: {{ sp.investigatorName || sp.investigatorID }}</div>
+          </div>
+          <span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;background:#e6f4ea;color:#27500a;white-space:nowrap;">Assigned</span>
+        </div>
+        <div *ngIf="editSiteAssignments.length === 0" style="font-size:12px;color:#aaa;">No sites assigned yet.</div>
+      </div>
+
+      <!-- Add new site — Upcoming only -->
+      <div *ngIf="selectedProtocol?.status === 'Upcoming'"
+        style="background:#f7f8fc;border:0.5px solid #e5e7eb;border-radius:10px;padding:14px;margin-top:8px;margin-bottom:8px;">
+        <div style="font-size:12px;font-weight:500;color:#555;margin-bottom:10px;">Add another site</div>
+        <div class="lt-form-row" style="margin-bottom:10px;">
+          <div class="lt-form-group">
+            <label class="lt-form-label">Site</label>
+            <select class="lt-form-control" [(ngModel)]="editNewAssignment.siteID">
+              <option value="0">Select site...</option>
+              <option *ngFor="let s of activeSites" [value]="s.siteID">{{ s.name }} — {{ s.location }}</option>
+            </select>
+          </div>
+          <div class="lt-form-group">
+            <label class="lt-form-label">Investigator</label>
+            <select class="lt-form-control" [(ngModel)]="editNewAssignment.investigatorID">
+              <option value="0">Select investigator...</option>
+              <option *ngFor="let u of allInvestigators" [value]="u.userID">
+                {{ u.name }}{{ !u.isActive ? ' (inactive — will activate on assign)' : '' }}
+              </option>
+            </select>
+          </div>
+        </div>
+        <button class="lt-btn lt-btn-secondary" style="font-size:12px;" (click)="addEditSiteAssignment()">+ Add site</button>
+      </div>
+
+    </div>
+    <div class="proto-modal-foot" *ngIf="selectedProtocol">
+      <div class="proto-foot-split">
+        <div class="proto-foot-danger">
+          <!-- NON-ARCHIVED: single Archive button -->
+          <button class="proto-btn-archive"
+            *ngIf="selectedProtocol?.status !== 'Archived'"
+            (click)="archive(selectedProtocol)">
+            📦 Archive
+          </button>
+          <!-- ARCHIVED: Restore + Delete permanently -->
+          <ng-container *ngIf="selectedProtocol?.status === 'Archived'">
+            <button class="proto-btn-archive" (click)="moveBack(selectedProtocol)">
+              ↩️ Restore
+            </button>
+            <button class="proto-btn-delete" (click)="delete(selectedProtocol)">
+              🗑️ Delete permanently
+            </button>
+          </ng-container>
+        </div>
+        <div class="proto-foot-main">
+          <button class="proto-btn-cancel" (click)="closeEdit()">Cancel</button>
+          <button class="proto-btn-save" (click)="saveEdit()" [disabled]="editPhases.length === 0">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE MODAL -->
+<div class="proto-overlay" *ngIf="showCreate" (click)="showCreate=false; resetForm()">
+  <div class="proto-modal proto-modal-lg" (click)="$event.stopPropagation()">
+    <div class="proto-modal-head">
+      <div class="proto-modal-head-text">
+        <div class="proto-modal-title">New Protocol</div>
+        <div class="proto-modal-sub">Fill in the details, configure phases, then assign sites.</div>
+      </div>
+      <button class="proto-modal-x" (click)="showCreate=false; resetForm()">&#x2715;</button>
+    </div>
+
+    <div class="proto-modal-body">
+
+      <div class="lt-alert lt-alert-error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+      <!-- Section 1: Basic info -->
+      <div class="proto-section-div">Protocol details</div>
+      <div class="lt-form-group" style="margin-bottom:12px;">
+        <label class="lt-form-label">Title</label>
+        <input class="lt-form-control" [(ngModel)]="form.title" placeholder="e.g. Cancer Trial Phase I" />
+      </div>
+      <div class="lt-form-row">
+        <div class="lt-form-group">
+          <label class="lt-form-label">Start date</label>
+          <input class="lt-form-control" type="date" [(ngModel)]="form.startDate" [min]="today" (change)="onProtoDatesChange()" />
+        </div>
+        <div class="lt-form-group">
+          <label class="lt-form-label">End date</label>
+          <input class="lt-form-control" type="date" [(ngModel)]="form.endDate" [min]="form.startDate" (change)="onProtoDatesChange()" />
+        </div>
+      </div>
+
+      <!-- Status preview -->
+      <div *ngIf="datesReady" style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+        <span style="font-size:12px;color:#888;">Computed status:</span>
+        <span class="lt-badge" [ngClass]="getStatusBadge(computedStatus)">{{ computedStatus }}</span>
+      </div>
+
+      <!-- Section 2: Phases — only after valid dates -->
+      <ng-container *ngIf="datesReady">
+        <div class="proto-section-div">Phase configuration</div>
+        <div class="lt-form-group" style="max-width:180px;margin-bottom:16px;">
+          <label class="lt-form-label">Number of phases</label>
+          <input class="lt-form-control" type="number" min="1" max="10"
+            [(ngModel)]="phaseCount" placeholder="e.g. 3"
+            (input)="onPhaseCountInput()" />
+          <span class="proto-err" *ngIf="phaseCountError">{{ phaseCountError }}</span>
+        </div>
+
+        <div *ngIf="phases.length > 0">
+          <div class="proto-phase-card" *ngFor="let phase of phases; let i = index">
+            <div class="proto-phase-card-head">
+              <span class="proto-phase-card-title">Phase {{ phase.phaseNumber }}</span>
+              <span class="lt-badge lt-badge-blue">{{ i + 1 }} of {{ phases.length }}</span>
+            </div>
+            <div class="lt-form-row">
+              <div class="lt-form-group">
+                <label class="lt-form-label">Start date</label>
+                <input class="lt-form-control" [class.proto-locked]="i === 0" type="date"
+                  [(ngModel)]="phase.startDate" [min]="phaseStartMin(i)" [max]="form.endDate"
+                  [readonly]="i === 0" (change)="onPhaseStartChange(i)" />
+                <span class="proto-hint" *ngIf="i === 0">🔒 Locked to protocol start</span>
+              </div>
+              <div class="lt-form-group">
+                <label class="lt-form-label">End date</label>
+                <input class="lt-form-control" [class.proto-locked]="i === phases.length - 1" type="date"
+                  [(ngModel)]="phase.endDate" [min]="phaseEndMin(i)" [max]="form.endDate"
+                  [readonly]="i === phases.length - 1" (change)="onPhaseEndChange(i)" />
+                <span class="proto-hint" *ngIf="i === phases.length - 1">🔒 Locked to protocol end</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Section 3: Site assignments — only after phases configured -->
+      <ng-container *ngIf="phases.length > 0">
+        <div class="proto-section-div">Site assignments
+          <span style="font-size:11px;color:#b45309;font-weight:400;margin-left:6px;">— assign at least one site</span>
+        </div>
+
+        <div class="lt-alert lt-alert-error" *ngIf="siteAssignmentError" style="margin-bottom:10px;">{{ siteAssignmentError }}</div>
+
+        <!-- Assigned list — vertical stack -->
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
+        <div *ngFor="let a of siteAssignments; let i = index"
+          style="display:flex;align-items:center;justify-content:space-between;background:#f7f8fc;border:0.5px solid #e5e7eb;border-radius:8px;padding:10px 14px;">
+          <div>
+            <div style="font-size:13px;font-weight:500;color:#1a1a2e;">{{ getSiteNameById(a.siteID) }}</div>
+            <div style="font-size:11px;color:#888;margin-top:2px;">Investigator: {{ getInvestigatorName(a.investigatorID) }}</div>
+          </div>
+          <button style="background:transparent;border:none;color:#ef4444;cursor:pointer;font-size:18px;padding:2px 6px;line-height:1;" (click)="removeSiteAssignment(i)">&#x2715;</button>
+        </div>
+        </div><!-- end assigned list -->
+
+        <div style="background:#f7f8fc;border:0.5px solid #e5e7eb;border-radius:10px;padding:14px;margin-top:4px;">
+          <div style="font-size:12px;font-weight:500;color:#555;margin-bottom:10px;">Add site</div>
+          <div class="lt-form-row" style="margin-bottom:10px;">
+            <div class="lt-form-group">
+              <label class="lt-form-label">Site</label>
+              <select class="lt-form-control" [(ngModel)]="newAssignment.siteID">
+                <option value="0">Select site...</option>
+                <option *ngFor="let s of activeSites" [value]="s.siteID">{{ s.name }} — {{ s.location }}</option>
+              </select>
+            </div>
+            <div class="lt-form-group">
+              <label class="lt-form-label">Investigator</label>
+              <select class="lt-form-control" [(ngModel)]="newAssignment.investigatorID">
+                <option value="0">Select investigator...</option>
+                <option *ngFor="let u of allInvestigators" [value]="u.userID">{{ u.name }}</option>
+              </select>
+            </div>
+          </div>
+          <button class="lt-btn lt-btn-secondary" style="font-size:12px;" (click)="addSiteAssignment()">+ Add site</button>
+        </div>
+      </ng-container>
+
+    </div><!-- end modal-body -->
+
+    <div class="proto-modal-foot">
+      <div class="proto-foot-right">
+        <button class="proto-btn-cancel" (click)="showCreate=false; resetForm()">Cancel</button>
+        <button class="proto-btn-save" (click)="create()">Create Protocol</button>
+      </div>
+    </div>
+  </div>
+</div>

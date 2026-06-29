@@ -1,0 +1,300 @@
+<style>
+/* ── KPI cards ── */
+.db-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:20px}
+.db-kpi{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:16px 18px;border-top:3px solid transparent;transition:border-color .2s}
+.db-kpi.blue{border-top-color:#378ADD}.db-kpi.green{border-top-color:#639922}
+.db-kpi.amber{border-top-color:#EF9F27}.db-kpi.red{border-top-color:#E24B4A}
+.db-kpi.purple{border-top-color:#534AB7}.db-kpi.teal{border-top-color:#1D9E75}
+.db-kpi-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:16px}
+.db-kpi-icon.blue{background:#E6F1FB}.db-kpi-icon.green{background:#EAF3DE}
+.db-kpi-icon.amber{background:#FAEEDA}.db-kpi-icon.red{background:#FCEBEB}
+.db-kpi-icon.purple{background:#EEEDFE}.db-kpi-icon.teal{background:#E1F5EE}
+.db-kpi-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+.db-kpi-val{font-size:28px;font-weight:500;color:var(--color-text-primary);line-height:1}
+.db-kpi-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:5px}
+.db-kpi-val.g{color:#3B6D11}.db-kpi-val.r{color:#A32D2D}.db-kpi-val.a{color:#854F0B}
+/* ── Panels ── */
+.db-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.db-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.db-panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:16px 18px}
+.db-panel-head{padding:13px 18px 11px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;justify-content:space-between;align-items:center}
+.db-panel-head.blue{background:#E6F1FB}.db-panel-head.green{background:#EAF3DE}
+.db-panel-head.amber{background:#FAEEDA}.db-panel-head.red{background:#FCEBEB}
+.db-panel-head.purple{background:#EEEDFE}.db-panel-head.teal{background:#E1F5EE}
+.db-panel-head.gray{background:var(--color-background-secondary)}
+.db-ptitle{font-size:13px;font-weight:500;color:var(--color-text-primary);display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--color-border-tertiary)}
+.db-vis-tag{font-size:10px;color:var(--color-text-tertiary);border:0.5px solid var(--color-border-secondary);padding:1px 7px;border-radius:10px;background:var(--color-background-primary)}
+.db-panel-body{padding:14px 18px}
+/* ── Bars ── */
+.db-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
+.db-bar-lbl{width:110px;color:var(--color-text-secondary);flex-shrink:0;text-align:right;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db-bar-track{flex:1;height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden}
+.db-bar-fill{height:100%;border-radius:4px;transition:width .5s}
+.db-bar-pct{width:34px;color:var(--color-text-tertiary);font-size:11px;text-align:right}
+/* ── Rows ── */
+.db-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.db-row:last-child{border-bottom:none}
+.rag{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+/* ── Calendar rows ── */
+.db-cal-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:var(--color-background-secondary);margin-bottom:6px;font-size:12px;border-left:3px solid transparent}
+.db-cal-date{font-weight:500;width:76px;color:var(--color-text-primary);flex-shrink:0}
+.db-cal-who{color:var(--color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ── Badges ── */
+.db-badge{display:inline-flex;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:500}
+.db-badge-green{background:#EAF3DE;color:#27500A}.db-badge-amber{background:#FAEEDA;color:#633806}
+.db-badge-blue{background:#E6F1FB;color:#0C447C}.db-badge-gray{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.db-badge-red{background:#FCEBEB;color:#791F1F}
+/* ── Greeting ── */
+.db-hero{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.db-greeting{font-size:20px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.db-greeting-sub{font-size:13px;color:var(--color-text-secondary)}
+.db-hero-badge{font-size:11px;font-weight:500;padding:4px 14px;border-radius:20px;flex-shrink:0}
+/* ── Misc ── */
+.db-list-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.db-list-row:last-child{border-bottom:none}
+.db-lname{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.db-lsub{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.db-empty{font-size:12px;color:var(--color-text-tertiary);text-align:center;padding:16px 0}
+.db-stacked{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:1px}
+.db-divider{height:0.5px;background:var(--color-border-tertiary);margin:10px 0}
+</style>
+
+<div class="lt-page">
+  <lt-sidebar [unreadCount]="unreadCount"></lt-sidebar>
+  <div class="lt-main">
+    <div class="lt-topbar">
+      <div class="lt-breadcrumb"><span class="current">LifeTrack</span><span class="sep">/</span><span class="current">Dashboard</span></div>
+      <div class="lt-topbar-right"><button class="lt-notif-btn" routerLink="/notifications">🔔<span class="dot" *ngIf="unreadCount>0"></span></button></div>
+    </div>
+    <div class="lt-content">
+
+      <div class="db-hero">
+        <div>
+          <div class="db-greeting">Good day, {{ userName }} 👋</div>
+          <div class="db-greeting-sub" *ngIf="hasRole(['Admin'])">System overview — all protocols, sites and users</div>
+          <div class="db-greeting-sub" *ngIf="hasRole(['ClinicalTrialManager'])">Trial operations — enrollment progress and site compliance</div>
+          <div class="db-greeting-sub" *ngIf="hasRole(['RegulatoryOfficer'])">Compliance overview — safety signals, deviations and document approvals</div>
+          <div class="db-greeting-sub" *ngIf="hasRole(['DataManager'])">Data quality overview — completeness, backlog and accuracy</div>
+          <div class="db-greeting-sub" *ngIf="hasRole(['Investigator'])">Your site — patients, visits and compliance</div>
+        </div>
+        <span class="db-hero-badge" *ngIf="hasRole(['Admin'])"         style="background:#EEEDFE;color:#3C3489">Admin</span>
+        <span class="db-hero-badge" *ngIf="hasRole(['ClinicalTrialManager'])" style="background:#E6F1FB;color:#0C447C">CTM</span>
+        <span class="db-hero-badge" *ngIf="hasRole(['RegulatoryOfficer'])"    style="background:#FCEBEB;color:#791F1F">Regulatory officer</span>
+        <span class="db-hero-badge" *ngIf="hasRole(['DataManager'])"          style="background:#EAF3DE;color:#27500A">Data manager</span>
+        <span class="db-hero-badge" *ngIf="hasRole(['Investigator'])"         style="background:#FAEEDA;color:#633806">Investigator</span>
+      </div>
+
+      <!-- ════════════════════ ADMIN ════════════════════ -->
+      <ng-container *ngIf="hasRole(['Admin'])">
+        <div class="db-kpi-grid">
+          <div class="db-kpi green"><div class="db-kpi-icon green"><i class="ti ti-users" aria-hidden="true"></i></div><div class="db-kpi-label">Active patients</div><div class="db-kpi-val g">{{ activePatients }}</div><div class="db-kpi-sub">across all protocols</div></div>
+          <div class="db-kpi blue"><div class="db-kpi-icon blue"><i class="ti ti-file-text" aria-hidden="true"></i></div><div class="db-kpi-label">Ongoing protocols</div><div class="db-kpi-val">{{ protoOngoing }}</div><div class="db-kpi-sub">{{ protoUpcoming }} upcoming</div></div>
+          <div class="db-kpi amber"><div class="db-kpi-icon amber"><i class="ti ti-alert-triangle" aria-hidden="true"></i></div><div class="db-kpi-label">Open AEs</div><div class="db-kpi-val a">{{ aeBacklog }}</div><div class="db-kpi-sub">awaiting review</div></div>
+          <div class="db-kpi red"><div class="db-kpi-icon red"><i class="ti ti-alert-circle" aria-hidden="true"></i></div><div class="db-kpi-label">Critical deviations</div><div class="db-kpi-val r">{{ criticalDevCount }}</div><div class="db-kpi-sub">open</div></div>
+          <div class="db-kpi teal"><div class="db-kpi-icon teal"><i class="ti ti-building-hospital" aria-hidden="true"></i></div><div class="db-kpi-label">Total sites</div><div class="db-kpi-val">{{ totalSites }}</div><div class="db-kpi-sub">{{ totalUsers }} staff users</div></div>
+        </div>
+        <div class="db-grid">
+          <div class="db-panel">
+            <div class="db-ptitle">Protocol status <span class="db-vis-tag">breakdown</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Ongoing</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="barW(protoOngoing/(totalProtocols||1)*100)" style="background:#378ADD"></div></div><span class="db-bar-pct">{{ protoOngoing }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Upcoming</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="barW(protoUpcoming/(totalProtocols||1)*100)" style="background:#EF9F27"></div></div><span class="db-bar-pct">{{ protoUpcoming }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Completed</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="barW(protoCompleted/(totalProtocols||1)*100)" style="background:#97C459"></div></div><span class="db-bar-pct">{{ protoCompleted }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Archived</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="barW(protoArchived/(totalProtocols||1)*100)" style="background:#B4B2A9"></div></div><span class="db-bar-pct">{{ protoArchived }}</span></div>
+          </div>
+          <div class="db-panel">
+            <div class="db-ptitle">AE severity breakdown <span class="db-vis-tag">bars</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Mild</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="aeBarW(aeMild)" style="background:#97C459"></div></div><span class="db-bar-pct">{{ aeMild }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Moderate</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="aeBarW(aeModerate)" style="background:#EF9F27"></div></div><span class="db-bar-pct">{{ aeModerate }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Severe</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="aeBarW(aeSevere)" style="background:#F09595"></div></div><span class="db-bar-pct">{{ aeSevere }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Critical</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="aeBarW(aeCritical)" style="background:#E24B4A"></div></div><span class="db-bar-pct">{{ aeCritical }}</span></div>
+            <div style="margin-top:8px;font-size:11px;color:var(--color-text-secondary)">Serious AE rate: <strong>{{ seriousAeRate }}%</strong> &nbsp;|&nbsp; Resolution: <strong>{{ aeResolutionRate }}%</strong></div>
+          </div>
+        </div>
+        <div class="db-grid">
+          <div class="db-panel">
+            <div class="db-ptitle">Investigator workload <span class="db-vis-tag">ranked</span></div>
+            <ng-container *ngIf="invWorkloadMap.length > 0; else noInv">
+              <div class="db-row" *ngFor="let inv of invWorkloadMap">
+                <span class="rag" [style.background]="ragColor(inv.rag)"></span>
+                <span style="flex:1;font-size:12px;color:var(--color-text-primary)">{{ inv.name }}</span>
+                <span style="font-size:12px;color:var(--color-text-secondary)">{{ inv.count }} active patients</span>
+              </div>
+            </ng-container>
+            <ng-template #noInv><div class="db-empty">No assignments found</div></ng-template>
+          </div>
+          <div class="db-panel">
+            <div class="db-ptitle">Site utilization rate <span class="db-vis-tag">active assignments</span></div>
+            <div *ngFor="let s of siteUtil">
+              <div class="db-bar-row">
+                <span class="db-bar-lbl">{{ s.name }}</span>
+                <div class="db-bar-track"><div class="db-bar-fill" [style.width]="barW(s.pct)" [style.background]="barColor(s.pct)"></div></div>
+                <span class="db-bar-pct">{{ s.pct }}%</span>
+              </div>
+            </div>
+            <div class="db-empty" *ngIf="siteUtil.length===0">No site data</div>
+          </div>
+        </div>
+
+      </ng-container>
+
+      <!-- ════════════════════ CTM ════════════════════ -->
+      <ng-container *ngIf="hasRole(['ClinicalTrialManager'])">
+        <div class="db-kpi-grid">
+          <div class="db-kpi green"><div class="db-kpi-icon green"><i class="ti ti-users" aria-hidden="true"></i></div><div class="db-kpi-label">Active patients</div><div class="db-kpi-val g">{{ activePatients }}</div><div class="db-kpi-sub">{{ totalPatients }} total registered</div></div>
+          <div class="db-kpi blue"><div class="db-kpi-icon blue"><i class="ti ti-calendar-check" aria-hidden="true"></i></div><div class="db-kpi-label">Visit compliance</div><div class="db-kpi-val" [class.g]="visitCompliance>=80" [class.a]="visitCompliance>=50 && visitCompliance<80" [class.r]="visitCompliance<50">{{ visitCompliance }}%</div><div class="db-kpi-sub">attended / past visits</div></div>
+          <div class="db-kpi amber"><div class="db-kpi-icon amber"><i class="ti ti-user-minus" aria-hidden="true"></i></div><div class="db-kpi-label">Dropout rate</div><div class="db-kpi-val" [class.r]="dropoutRate>15" [class.a]="dropoutRate>5">{{ dropoutRate }}%</div><div class="db-kpi-sub">withdrawn patients</div></div>
+          <div class="db-kpi red"><div class="db-kpi-icon red"><i class="ti ti-clock" aria-hidden="true"></i></div><div class="db-kpi-label">Pending withdrawals</div><div class="db-kpi-val a">{{ pendingWithdrawals }}</div><div class="db-kpi-sub">awaiting approval</div></div>
+        </div>
+        <div class="db-grid">
+          <div class="db-panel">
+            <div class="db-ptitle">Enrollment funnel <span class="db-vis-tag">funnel</span></div>
+            <div style="margin-bottom:6px"><div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px">Registered patients</div><div class="db-bar-track" style="height:26px;background:var(--color-background-secondary);border-radius:4px"><div class="db-bar-fill" style="height:100%;background:#E6F1FB;width:100%;display:flex;align-items:center;padding-left:8px;font-size:12px;color:#0C447C;font-weight:500">{{ enrollFunnel.registered }}</div></div></div>
+            <div style="margin-bottom:6px"><div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px">Enrolled</div><div class="db-bar-track" style="height:26px;border-radius:4px"><div class="db-bar-fill" [style.width]="enrollFunnel.registered>0 ? barW(enrollFunnel.enrolled/enrollFunnel.registered*100) : '0%'" style="height:100%;background:#85B7EB;min-width:10%;display:flex;align-items:center;padding-left:8px;font-size:12px;color:#042C53;font-weight:500">{{ enrollFunnel.enrolled }}</div></div></div>
+            <div style="margin-bottom:6px"><div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px">Active</div><div class="db-bar-track" style="height:26px;border-radius:4px"><div class="db-bar-fill" [style.width]="enrollFunnel.registered>0 ? barW(enrollFunnel.active/enrollFunnel.registered*100) : '0%'" style="height:100%;background:#378ADD;min-width:8%;display:flex;align-items:center;padding-left:8px;font-size:12px;color:#E6F1FB;font-weight:500">{{ enrollFunnel.active }}</div></div></div>
+            <div><div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px">Withdrawn</div><div class="db-bar-track" style="height:26px;border-radius:4px"><div class="db-bar-fill" [style.width]="enrollFunnel.registered>0 ? barW(enrollFunnel.withdrawn/enrollFunnel.registered*100) : '0%'" style="height:100%;background:#F7C1C1;min-width:5%;display:flex;align-items:center;padding-left:8px;font-size:12px;color:#791F1F;font-weight:500">{{ enrollFunnel.withdrawn }}</div></div></div>
+          </div>
+          <div class="db-panel">
+            <div class="db-ptitle">Protocol milestones <span class="db-vis-tag">progress</span></div>
+            <div *ngFor="let m of protocolMilestones" style="margin-bottom:12px">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                <span style="color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%">{{ m.title }}</span>
+                <span style="color:var(--color-text-tertiary)">{{ m.pct }}% enrolled · {{ m.daysLeft }}d left</span>
+              </div>
+              <div class="db-bar-track" style="height:9px"><div class="db-bar-fill" [style.width]="barW(m.pct)" [style.background]="barColor(m.pct)"></div></div>
+            </div>
+            <div class="db-empty" *ngIf="protocolMilestones.length===0">No active protocols</div>
+          </div>
+        </div>
+        <div class="db-panel" style="margin-bottom:14px">
+          <div class="db-ptitle">Site comparison <span class="db-vis-tag">enrollment vs visit rate</span></div>
+          <div style="display:grid;grid-template-columns:2fr 60px 60px;gap:4px;margin-bottom:8px">
+            <span style="font-size:11px;color:var(--color-text-tertiary)">Site</span>
+            <span style="font-size:11px;color:var(--color-text-tertiary);text-align:center">Enroll%</span>
+            <span style="font-size:11px;color:var(--color-text-tertiary);text-align:center">Visit%</span>
+          </div>
+          <ng-container *ngFor="let s of siteComparison">
+            <div class="db-row" style="display:grid;grid-template-columns:2fr 60px 60px;gap:4px">
+              <span style="font-size:12px;color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ s.name }}</span>
+              <span style="font-size:12px;text-align:center" [style.color]="barColor(s.enrollPct)">{{ s.enrollPct }}%</span>
+              <span style="font-size:12px;text-align:center" [style.color]="barColor(s.visitPct)">{{ s.visitPct }}%</span>
+            </div>
+          </ng-container>
+          <div class="db-empty" *ngIf="siteComparison.length===0">No site data</div>
+        </div>
+      </ng-container>
+
+      <!-- ════════════════════ RO ════════════════════ -->
+      <ng-container *ngIf="hasRole(['RegulatoryOfficer'])">
+        <div class="db-kpi-grid">
+          <div class="db-kpi red"><div class="db-kpi-icon red"><i class="ti ti-heartbeat" aria-hidden="true"></i></div><div class="db-kpi-label">Serious AE rate</div><div class="db-kpi-val" [class.r]="seriousAeRate>20" [class.a]="seriousAeRate>10 && seriousAeRate<=20" [class.g]="seriousAeRate<=10">{{ seriousAeRate }}%</div><div class="db-kpi-sub">severe + critical AEs</div></div>
+          <div class="db-kpi green"><div class="db-kpi-icon green"><i class="ti ti-circle-check" aria-hidden="true"></i></div><div class="db-kpi-label">AE resolution rate</div><div class="db-kpi-val" [class.g]="aeResolutionRate>=70" [class.a]="aeResolutionRate>=40">{{ aeResolutionRate }}%</div><div class="db-kpi-sub">{{ aeResolved }} of {{ aeTotal }} resolved</div></div>
+          <div class="db-kpi amber"><div class="db-kpi-icon amber"><i class="ti ti-exclamation-mark" aria-hidden="true"></i></div><div class="db-kpi-label">Critical deviations</div><div class="db-kpi-val" [class.r]="criticalDevCount>0">{{ criticalDevCount }}</div><div class="db-kpi-sub">open · needs review</div></div>
+          <div class="db-kpi blue"><div class="db-kpi-icon blue"><i class="ti ti-file-check" aria-hidden="true"></i></div><div class="db-kpi-label">Documents pending</div><div class="db-kpi-val a">{{ docPending }}</div><div class="db-kpi-sub">under review</div></div>
+        </div>
+        <div class="db-grid-3">
+          <div class="db-panel">
+            <div class="db-ptitle">AE status <span class="db-vis-tag">breakdown</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Reported</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="aeTotal>0?barW(aeReported/aeTotal*100):'0%'" style="background:#E24B4A"></div></div><span class="db-bar-pct">{{ aeReported }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Under review</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="aeTotal>0?barW(aeUnderReview/aeTotal*100):'0%'" style="background:#EF9F27"></div></div><span class="db-bar-pct">{{ aeUnderReview }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Resolved</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="aeTotal>0?barW(aeResolved/aeTotal*100):'0%'" style="background:#97C459"></div></div><span class="db-bar-pct">{{ aeResolved }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Escalated</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="aeTotal>0?barW(aeEscalated/aeTotal*100):'0%'" style="background:#7F77DD"></div></div><span class="db-bar-pct">{{ aeEscalated }}</span></div>
+          </div>
+          <div class="db-panel">
+            <div class="db-ptitle">Deviation severity <span class="db-vis-tag">breakdown</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Minor</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="devBarW(devMinor)" style="background:#97C459"></div></div><span class="db-bar-pct">{{ devMinor }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Major</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="devBarW(devMajor)" style="background:#EF9F27"></div></div><span class="db-bar-pct">{{ devMajor }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Critical</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="devBarW(devCritical)" style="background:#E24B4A"></div></div><span class="db-bar-pct">{{ devCritical }}</span></div>
+            <div style="margin-top:10px;font-size:11px;color:var(--color-text-secondary)">Resolution rate: <strong>{{ devResolutionRate }}%</strong></div>
+          </div>
+          <div class="db-panel">
+            <div class="db-ptitle">Document review queue <span class="db-vis-tag">list</span></div>
+            <div class="db-row" *ngFor="let d of pendingDocs">
+              <span class="rag" style="background:#EF9F27"></span>
+              <span style="flex:1;color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ d.title }}</span>
+              <span style="color:var(--color-text-tertiary);font-size:11px;flex-shrink:0">{{ getDocAge(d.uploadedAt) }}</span>
+            </div>
+            <div class="db-empty" *ngIf="pendingDocs.length===0">No documents pending</div>
+            <div style="margin-top:10px;font-size:11px;color:var(--color-text-secondary)">Approval rate: <strong>{{ docApprovalRate }}%</strong></div>
+          </div>
+        </div>
+
+      </ng-container>
+
+      <!-- ════════════════════ DM ════════════════════ -->
+      <ng-container *ngIf="hasRole(['DataManager'])">
+        <div class="db-kpi-grid">
+          <div class="db-kpi green"><div class="db-kpi-icon green"><i class="ti ti-clipboard-check" aria-hidden="true"></i></div><div class="db-kpi-label">Visit notes filled</div><div class="db-kpi-val" [class.g]="visitDataCompleteness>=80" [class.a]="visitDataCompleteness>=50">{{ visitDataCompleteness }}%</div><div class="db-kpi-sub">of attended visits</div></div>
+          <div class="db-kpi amber"><div class="db-kpi-icon amber"><i class="ti ti-alert-triangle" aria-hidden="true"></i></div><div class="db-kpi-label">AE backlog</div><div class="db-kpi-val" [class.r]="aeBacklog>5" [class.a]="aeBacklog>0">{{ aeBacklog }}</div><div class="db-kpi-sub">reported, unreviewed</div></div>
+          <div class="db-kpi red"><div class="db-kpi-icon red"><i class="ti ti-alert-circle" aria-hidden="true"></i></div><div class="db-kpi-label">Deviation backlog</div><div class="db-kpi-val" [class.r]="devBacklog>5" [class.a]="devBacklog>0">{{ devBacklog }}</div><div class="db-kpi-sub">reported, unresolved</div></div>
+          <div class="db-kpi blue"><div class="db-kpi-icon blue"><i class="ti ti-calendar-event" aria-hidden="true"></i></div><div class="db-kpi-label">Rescheduled rate</div><div class="db-kpi-val" [class.a]="rescheduledRate>15">{{ rescheduledRate }}%</div><div class="db-kpi-sub">of all scheduled visits</div></div>
+        </div>
+        <div class="db-grid">
+          <div class="db-panel">
+            <div class="db-ptitle">Data completeness per protocol <span class="db-vis-tag">bars</span></div>
+            <div *ngFor="let c of completenessPerProtocol">
+              <div class="db-bar-row">
+                <span class="db-bar-lbl">{{ c.title }}</span>
+                <div class="db-bar-track"><div class="db-bar-fill" [style.width]="barW(c.pct)" [style.background]="barColor(c.pct)"></div></div>
+                <span class="db-bar-pct">{{ c.pct }}%</span>
+              </div>
+            </div>
+            <div class="db-empty" *ngIf="completenessPerProtocol.length===0">No data</div>
+          </div>
+          <div class="db-panel">
+            <div class="db-ptitle">Open backlog by severity <span class="db-vis-tag">breakdown</span></div>
+            <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px">AE backlog ({{ aeBacklog }} open)</div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Mild</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="aeBarW(aeMild)" style="background:#97C459"></div></div><span class="db-bar-pct">{{ aeMild }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Moderate</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="aeBarW(aeModerate)" style="background:#EF9F27"></div></div><span class="db-bar-pct">{{ aeModerate }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Severe</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="aeBarW(aeSevere)" style="background:#E24B4A"></div></div><span class="db-bar-pct">{{ aeSevere }}</span></div>
+            <div style="border-top:0.5px solid var(--color-border-tertiary);margin:10px 0 8px"></div>
+            <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px">Deviation backlog ({{ devBacklog }} open)</div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Minor</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="devBarW(devMinor)" style="background:#97C459"></div></div><span class="db-bar-pct">{{ devMinor }}</span></div>
+            <div class="db-bar-row"><span class="db-bar-lbl">Major</span><div class="db-bar-track"><div class="db-bar-fill" [style.width]="devBarW(devMajor)" style="background:#EF9F27"></div></div><span class="db-bar-pct">{{ devMajor }}</span></div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ════════════════════ INVESTIGATOR ════════════════════ -->
+      <ng-container *ngIf="hasRole(['Investigator'])">
+        <div class="db-kpi-grid">
+          <div class="db-kpi blue"><div class="db-kpi-icon blue"><i class="ti ti-users" aria-hidden="true"></i></div><div class="db-kpi-label">My active patients</div><div class="db-kpi-val">{{ myActivePatients }}</div><div class="db-kpi-sub">{{ myProtocols.length }} protocol assignments</div></div>
+          <div class="db-kpi amber"><div class="db-kpi-icon amber"><i class="ti ti-calendar" aria-hidden="true"></i></div><div class="db-kpi-label">Visits this week</div><div class="db-kpi-val a">{{ upcomingVisitsList.length }}</div><div class="db-kpi-sub">upcoming 7 days</div></div>
+          <div class="db-kpi green"><div class="db-kpi-icon green"><i class="ti ti-circle-check" aria-hidden="true"></i></div><div class="db-kpi-label">Attendance rate</div><div class="db-kpi-val" [class.g]="myVisitAttendance>=80" [class.a]="myVisitAttendance>=50">{{ myVisitAttendance }}%</div><div class="db-kpi-sub">attended / past visits</div></div>
+          <div class="db-kpi red"><div class="db-kpi-icon red"><i class="ti ti-user-x" aria-hidden="true"></i></div><div class="db-kpi-label">Patients missed</div><div class="db-kpi-val" [class.r]="missedPatients.length>0">{{ missedPatients.length }}</div><div class="db-kpi-sub">need follow-up</div></div>
+          <div class="db-kpi purple"><div class="db-kpi-icon purple"><i class="ti ti-stethoscope" aria-hidden="true"></i></div><div class="db-kpi-label">My AEs</div><div class="db-kpi-val">{{ myAeReported }}</div><div class="db-kpi-sub">{{ myAeResolved }} resolved</div></div>
+        </div>
+        <div class="db-grid">
+          <div class="db-panel">
+            <div class="db-ptitle">Upcoming visits <span class="db-vis-tag">this week</span></div>
+            <div *ngFor="let v of upcomingVisitsList" class="db-cal-row" [style.borderLeftColor]="urgencyColor(v.urgency)">
+              <span class="db-cal-date">{{ v.date }}</span>
+              <span class="db-cal-who">{{ v.patient }} — {{ v.label }}</span>
+            </div>
+            <div class="db-empty" *ngIf="upcomingVisitsList.length===0">No upcoming visits this week</div>
+          </div>
+          <div class="db-panel">
+            <div class="db-ptitle">Site enrollment progress <span class="db-vis-tag">progress</span></div>
+            <div *ngFor="let s of siteProgress" style="margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                <span style="color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%">{{ s.protocol }}</span>
+                <span style="color:var(--color-text-tertiary);flex-shrink:0">{{ s.enrolled }}/{{ s.total }}</span>
+              </div>
+              <div class="db-bar-track" style="height:9px"><div class="db-bar-fill" [style.width]="barW(s.pct)" [style.background]="barColor(s.pct)"></div></div>
+              <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:2px">{{ s.site }}</div>
+            </div>
+            <div class="db-empty" *ngIf="siteProgress.length===0">No assignments</div>
+            <div *ngIf="missedPatients.length>0" style="border-top:0.5px solid var(--color-border-tertiary);margin-top:10px;padding-top:10px">
+              <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px">Patients needing follow-up</div>
+              <div class="db-row" *ngFor="let mp of missedPatients">
+                <span class="rag" style="background:#E24B4A"></span>
+                <span style="flex:1;font-size:12px;color:var(--color-text-primary)">{{ mp.name }}</span>
+                <span style="font-size:11px;color:var(--color-text-tertiary)">{{ mp.count }} missed visit{{ mp.count>1?'s':'' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+    </div>
+  </div>
+</div>

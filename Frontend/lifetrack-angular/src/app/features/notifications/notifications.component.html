@@ -1,0 +1,113 @@
+<style>
+.nf-hero{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.nf-hero-left h2{font-size:20px;font-weight:700;color:var(--color-text-primary);margin-bottom:2px}
+.nf-hero-left p{font-size:13px;color:var(--color-text-secondary)}
+.nf-badge{background:#E24B4A;color:#fff;border-radius:20px;font-size:12px;font-weight:700;padding:3px 12px;display:inline-block}
+.nf-mark-all{padding:7px 16px;border:1.5px solid var(--color-border-secondary);border-radius:8px;background:var(--color-background-primary);color:var(--color-text-secondary);font-size:13px;cursor:pointer;font-weight:500;transition:all .15s}
+.nf-mark-all:hover{border-color:#1a3a8f;color:#1a3a8f}
+.nf-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;border-bottom:1px solid var(--color-border-tertiary);padding-bottom:0}
+.nf-tab{padding:8px 18px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:0;transition:all .15s}
+.nf-tab.active{color:#1a3a8f;border-bottom-color:#1a3a8f;font-weight:600}
+.nf-tab:hover:not(.active){color:var(--color-text-primary)}
+.nf-tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:10px;font-size:10px;font-weight:700;background:var(--color-background-secondary);color:var(--color-text-tertiary);margin-left:5px}
+.nf-tab.active .nf-tab-count{background:#dbeafe;color:#1e40af}
+.nf-list{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;overflow:hidden}
+.nf-item{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer;transition:background .1s}
+.nf-item:last-child{border-bottom:none}
+.nf-item:hover{background:var(--color-background-secondary)}
+.nf-item.unread{background:#f0f4ff;border-left:3px solid #1a3a8f}
+.nf-item.unread:hover{background:#e8eeff}
+.nf-item.read{border-left:3px solid transparent}
+.nf-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.nf-dot.unread{background:#1a3a8f}
+.nf-dot.read{background:var(--color-border-secondary)}
+.nf-content{flex:1}
+.nf-msg{font-size:13px;color:var(--color-text-primary);line-height:1.5;margin-bottom:4px}
+.nf-item.unread .nf-msg{font-weight:600}
+.nf-meta{display:flex;align-items:center;gap:8px}
+.nf-time{font-size:11px;color:var(--color-text-tertiary)}
+.nf-cat{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px}
+.nf-cat-enrollment{background:#dcfce7;color:#166534}
+.nf-cat-visit{background:#dbeafe;color:#1e40af}
+.nf-cat-alert{background:#fee2e2;color:#991b1b}
+.nf-cat-system{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.nf-cat-protocol{background:#fef3c7;color:#92400e}
+.nf-empty{padding:60px;text-align:center;color:var(--color-text-tertiary)}
+.nf-empty-icon{font-size:40px;margin-bottom:12px}
+.nf-empty-msg{font-size:14px;font-weight:500;color:var(--color-text-secondary);margin-bottom:4px}
+.nf-empty-sub{font-size:12px}
+</style>
+
+<div class="lt-page">
+  <lt-sidebar [unreadCount]="unreadCount"></lt-sidebar>
+  <div class="lt-main">
+    <div class="lt-topbar">
+      <div class="lt-breadcrumb">
+        <a routerLink="/dashboard">LifeTrack</a>
+        <span class="sep">/</span>
+        <span class="current">Notifications</span>
+      </div>
+    </div>
+    <div class="lt-content">
+
+      <!-- Hero -->
+      <div class="nf-hero">
+        <div class="nf-hero-left">
+          <h2>🔔 Notifications
+            <span class="nf-badge" *ngIf="unreadCount > 0">{{ unreadCount }} unread</span>
+          </h2>
+          <p>{{ notifications.length }} total · {{ unreadCount }} unread</p>
+        </div>
+        <button class="nf-mark-all" (click)="markAllRead()" *ngIf="unreadCount > 0">
+          ✓ Mark all as read
+        </button>
+      </div>
+
+      <!-- Tabs — dynamically shown per role -->
+      <div class="nf-tabs">
+        <ng-container *ngFor="let tab of visibleTabs">
+          <button class="nf-tab" [class.active]="activeTab === tab" (click)="setTab(tab)">
+            {{ tab === 'All' ? 'All' : tab }}
+            <span class="nf-tab-count">
+              {{ tab === 'All' ? notifications.length : countByCategory(tab) }}
+            </span>
+          </button>
+        </ng-container>
+      </div>
+
+      <div class="lt-loading-row" *ngIf="isLoading">
+        <span class="lt-spinner"></span> Loading notifications...
+      </div>
+
+      <ng-container *ngIf="!isLoading">
+        <!-- Empty state -->
+        <div class="nf-list" *ngIf="filtered.length === 0">
+          <div class="nf-empty">
+            <div class="nf-empty-icon">🔕</div>
+            <div class="nf-empty-msg">No notifications</div>
+            <div class="nf-empty-sub">
+              {{ activeTab === 'All' ? 'You\'re all caught up!' : 'No ' + activeTab + ' notifications.' }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Notification list -->
+        <div class="nf-list" *ngIf="filtered.length > 0">
+          <div class="nf-item" [class.unread]="n.status === 'Unread'" [class.read]="n.status === 'Read'"
+            *ngFor="let n of filtered" (click)="markRead(n)">
+            <div class="nf-dot" [class.unread]="n.status === 'Unread'" [class.read]="n.status === 'Read'"></div>
+            <div class="nf-content">
+              <div class="nf-msg">{{ n.message }}</div>
+              <div class="nf-meta">
+                <span class="nf-time">{{ n.createdDate | date:'dd MMM yyyy, HH:mm' }}</span>
+                <span [class]="'nf-cat nf-cat-' + n.category.toLowerCase()">{{ n.category }}</span>
+                <span *ngIf="n.status === 'Unread'" style="font-size:10px;color:#1a3a8f;font-weight:600">● New</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+    </div>
+  </div>
+</div>

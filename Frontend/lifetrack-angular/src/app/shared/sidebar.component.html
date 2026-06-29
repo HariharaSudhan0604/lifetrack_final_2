@@ -1,0 +1,141 @@
+<!-- sidebar.component.html -->
+<aside class="lt-sidebar">
+
+  <!-- Logo -->
+  <div class="lt-sidebar-logo">
+    <div class="logo-name">Life<span>Track</span></div>
+    <div class="logo-tag">Clinical Trials Platform</div>
+  </div>
+
+  <!-- User info -->
+  <div class="lt-sidebar-user">
+    <div class="lt-avatar">{{ initials }}</div>
+    <div>
+      <div class="lt-sidebar-user-name">{{ userName }}</div>
+      <div class="lt-sidebar-user-role">{{ userRole }}</div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="lt-nav">
+
+    <!-- CORE -->
+    <div class="lt-nav-section">Core</div>
+
+    <!-- Dashboard — all staff except Patient -->
+    <a class="lt-nav-link" routerLink="/dashboard" routerLinkActive="active"
+       *ngIf="!hasRole(['Patient'])">
+      <span class="nav-ic">⊞</span> Dashboard
+    </a>
+
+
+
+    <!-- Patient dashboard -->
+    <a class="lt-nav-link" routerLink="/my-dashboard" routerLinkActive="active"
+      *ngIf="hasRole(['Patient'])">
+      <span class="nav-ic">⊞</span> My Dashboard
+    </a>
+
+    <!-- Admin only: Manage Users -->
+    <ng-container *ngIf="hasRole(['Admin'])">
+      <a class="lt-nav-link" routerLink="/users" routerLinkActive="active">
+        <span class="nav-ic">👤</span> Manage Users
+      </a>
+    </ng-container>
+
+    <!-- TRIAL OPS -->
+    <div class="lt-nav-section">Trial Ops</div>
+
+    <!-- Protocols -->
+    <ng-container *ngIf="hasRole(['Admin','ClinicalTrialManager','Investigator','RegulatoryOfficer','DataManager'])">
+      <a class="lt-nav-link" routerLink="/protocols" routerLinkActive="active">
+        <span class="nav-ic">📋</span> Protocols
+      </a>
+    </ng-container>
+
+    <!-- Sites — Admin and CTM only (Investigator sees sites via Protocols) -->
+    <ng-container *ngIf="hasRole(['Admin','ClinicalTrialManager','RegulatoryOfficer','DataManager'])">
+      <a class="lt-nav-link" routerLink="/sites" routerLinkActive="active">
+        <span class="nav-ic">📍</span> Sites
+      </a>
+    </ng-container>
+
+    <!-- Visits -->
+    <ng-container *ngIf="hasRole(['ClinicalTrialManager','Investigator','RegulatoryOfficer','DataManager'])">
+      <a class="lt-nav-link" routerLink="/visits" routerLinkActive="active">
+        <span class="nav-ic">📅</span> Visits
+      </a>
+    </ng-container>
+
+    <!-- Patients -->
+    <ng-container *ngIf="hasRole(['ClinicalTrialManager','Investigator','DataManager','RegulatoryOfficer'])">
+      <a class="lt-nav-link" routerLink="/patients" routerLinkActive="active">
+        <span class="nav-ic">🧬</span> Patients
+      </a>
+    </ng-container>
+
+    <!-- Patient role: My Visits + My Protocol -->
+    <ng-container *ngIf="hasRole(['Patient'])">
+      <a class="lt-nav-link" routerLink="/my-visits" routerLinkActive="active">
+        <span class="nav-ic">📅</span> My Visits
+      </a>
+      <a class="lt-nav-link" routerLink="/my-protocol" routerLinkActive="active">
+        <span class="nav-ic">📋</span> My Protocol
+      </a>
+    </ng-container>
+
+    <!-- COMPLIANCE -->
+    <div class="lt-nav-section">Compliance</div>
+
+    <!-- Audit Log — Admin + RegulatoryOfficer -->
+    <ng-container *ngIf="hasRole(['Admin','RegulatoryOfficer','DataManager'])">
+      <a class="lt-nav-link" routerLink="/audit" routerLinkActive="active">
+        <span class="nav-ic">📊</span> Audit Log
+      </a>
+    </ng-container>
+
+    <!-- Adverse Events -->
+    <ng-container *ngIf="hasRole(['Admin','ClinicalTrialManager','Investigator','RegulatoryOfficer','DataManager'])">
+      <a class="lt-nav-link" routerLink="/adverse-events" routerLinkActive="active">
+        <span class="nav-ic">⚠️</span> Adverse Events
+      </a>
+    </ng-container>
+
+    <!-- Deviations -->
+    <ng-container *ngIf="hasRole(['Admin','ClinicalTrialManager','Investigator','RegulatoryOfficer','DataManager'])">
+      <a class="lt-nav-link" routerLink="/deviations" routerLinkActive="active">
+        <span class="nav-ic">📐</span> Deviations
+      </a>
+    </ng-container>
+
+    <!-- KPI Reports -->
+    <ng-container *ngIf="hasRole(['Admin','ClinicalTrialManager','RegulatoryOfficer','DataManager'])">
+      <a class="lt-nav-link" routerLink="/kpi-reports" routerLinkActive="active">
+        <span class="nav-ic">📊</span> KPI Reports
+      </a>
+    </ng-container>
+
+    <!-- Documents -->
+    <ng-container *ngIf="hasRole(['Admin','ClinicalTrialManager','RegulatoryOfficer','DataManager','Investigator'])">
+      <a class="lt-nav-link" routerLink="/documents" routerLinkActive="active">
+        <span class="nav-ic">📄</span> Documents
+      </a>
+    </ng-container>
+
+    <!-- SYSTEM -->
+    <div class="lt-nav-section">System</div>
+    <a class="lt-nav-link" routerLink="/notifications" routerLinkActive="active">
+      <span class="nav-ic">🔔</span> Notifications
+      <span class="nav-badge" *ngIf="unread > 0">{{ unread }}</span>
+    </a>
+
+  </nav>
+
+  <!-- Sign out -->
+  <div class="lt-sidebar-footer">
+    <button class="lt-signout-btn" (click)="logout()">
+      <span>↩</span> Sign Out
+    </button>
+  </div>
+
+</aside>
